@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for network-awai/app-search
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology network.awai.networkawaiappsearch.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "network-awai/app-search")
+  (:iri-base "https://itonami.cloud/ns/network-awai-app-search#")
+
+  (class :network-awai-app-search/SearchPath
+    (:extends [:kotoba/Resource])
+    (:implements [:network-awai-app-search/DomainGovernedArtifact])
+    (:primary-key :network-awai-app-search/entityId)
+    (:required [:network-awai-app-search/entityId :network-awai-app-search/pathExpression :network-awai-app-search/isActive :network-awai-app-search/lastModified])
+    (:invariant "A SearchPath must have at least one associated WasmArtifact before activation.")
+    (:meaning "governor"))
+
+  (class :network-awai-app-search/WasmArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:network-awai-app-search/DomainGovernedArtifact])
+    (:primary-key :network-awai-app-search/entityId)
+    (:required [:network-awai-app-search/entityId :network-awai-app-search/artifactName :network-awai-app-search/byteSize :network-awai-app-search/isPublished :network-awai-app-search/buildTimestamp])
+    (:invariant "A WasmArtifact cannot be marked as published unless its PublicationRecord is approved.")
+    (:meaning "gatekeeper"))
+
+  (class :network-awai-app-search/McpComponent
+    (:extends [:kotoba/Resource])
+    (:implements [:network-awai-app-search/DomainGovernedArtifact])
+    (:primary-key :network-awai-app-search/entityId)
+    (:required [:network-awai-app-search/entityId :network-awai-app-search/componentName :network-awai-app-search/entryPoint :network-awai-app-search/isDeployed :network-awai-app-search/deployedAt])
+    (:invariant "An McpComponent cannot be deployed unless its consumed WasmArtifact is published.")
+    (:meaning "guardian"))
+
+  (class :network-awai-app-search/VectorStore
+    (:extends [:kotoba/Resource])
+    (:implements [:network-awai-app-search/DomainGovernedArtifact])
+    (:primary-key :network-awai-app-search/entityId)
+    (:required [:network-awai-app-search/entityId :network-awai-app-search/storeName :network-awai-app-search/dimensionCount :network-awai-app-search/documentCount :network-awai-app-search/lastIndexedAt])
+    (:invariant "A VectorStore must not be reindexed while an active MigrationPlan targets it.")
+    (:meaning "validator"))
+
+  (class :network-awai-app-search/PublicationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:network-awai-app-search/DomainGovernedArtifact])
+    (:primary-key :network-awai-app-search/entityId)
+    (:required [:network-awai-app-search/entityId :network-awai-app-search/publicationId :network-awai-app-search/publishedBy :network-awai-app-search/isApproved :network-awai-app-search/publishedAt])
+    (:invariant "MigrationPlans must be completed in version order before new search paths can be activated.")
+    (:meaning "coordinator"))
+
+  (class :network-awai-app-search/MigrationPlan
+    (:extends [:kotoba/Resource])
+    (:implements [:network-awai-app-search/DomainGovernedArtifact])
+    (:primary-key :network-awai-app-search/entityId)
+    (:required [:network-awai-app-search/entityId :network-awai-app-search/migrationId :network-awai-app-search/sourceVersion :network-awai-app-search/targetVersion :network-awai-app-search/isCompleted :network-awai-app-search/completedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A data migration plan defined in EDN for transitioning between schema versions."))
+
+  (relation :network-awai-app-search/searchPathProducesWasm
+    (:from :network-awai-app-search/SearchPath)
+    (:to :network-awai-app-search/WasmArtifact)
+    (:foreign-key :network-awai-app-search/entityId))
+
+  (relation :network-awai-app-search/wasmArtifactHasPublication
+    (:from :network-awai-app-search/WasmArtifact)
+    (:to :network-awai-app-search/PublicationRecord)
+    (:foreign-key :network-awai-app-search/entityId))
+
+  (relation :network-awai-app-search/mcpComponentConsumesWasm
+    (:from :network-awai-app-search/McpComponent)
+    (:to :network-awai-app-search/WasmArtifact)
+    (:foreign-key :network-awai-app-search/entityId))
+
+  (relation :network-awai-app-search/vectorStoreIndexedBySearchPath
+    (:from :network-awai-app-search/SearchPath)
+    (:to :network-awai-app-search/VectorStore)
+    (:foreign-key :network-awai-app-search/entityId))
+
+  (relation :network-awai-app-search/migrationPlanAffectsVectorStore
+    (:from :network-awai-app-search/MigrationPlan)
+    (:to :network-awai-app-search/VectorStore)
+    (:foreign-key :network-awai-app-search/entityId))
+
+  (action :network-awai-app-search/publish-wasm-artifact
+    (:target :network-awai-app-search/WasmArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a WASM artifact as published and creates a publication record."))
+
+  (action :network-awai-app-search/approve-publication
+    (:target :network-awai-app-search/PublicationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Approves a pending publication record for release."))
+
+  (action :network-awai-app-search/deploy-mcp-component
+    (:target :network-awai-app-search/McpComponent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deploys an MCP component to the production environment."))
+
+  (action :network-awai-app-search/reindex-vector-store
+    (:target :network-awai-app-search/VectorStore)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers a full reindexing of the vector store documents."))
+
+  (action :network-awai-app-search/complete-migration
+    (:target :network-awai-app-search/MigrationPlan)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a migration plan as completed after successful execution."))
+
+)
