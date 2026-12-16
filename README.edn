@@ -1,1 +1,1 @@
-{:schema "etzhayyim.repository/v1" :name "com-etzhayyim-app-search" :kind :app :canonical-metadata :edn}
+{:schema "etzhayyim.repository/v1" :name "com-etzhayyim-app-kensaku" :kind :app :canonical-metadata :edn}

@@ -1,11 +1,11 @@
-# app-search（経路判定）— itonami（dapp）上の分散型設計
+# app-kensaku（経路判定）— itonami（dapp）上の分散型設計
 
 状態: 第 1 スライス実装（2026-10-20）。正本はこの文書。
 追跡: Linear JUN-128（親 JUN-116）。
 
 ## 位置づけ
 
-app-search は search.etzhayyim.com / crawler 検索バックエンド。**正本は
+app-kensaku は search.etzhayyim.com / crawler 検索バックエンド。**正本は
 AGENTS.md の Runbook（Backend Direction）** —— RisingWave 上の IVF / IVF+PQ
 前提、旧 API は deprecated、旧 Cypher 経路は互換説明のみ。
 

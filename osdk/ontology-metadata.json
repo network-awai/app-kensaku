@@ -853,7 +853,7 @@
       },
       "allPropertiesV2": {},
       "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/app-search under ADR-2608130100 and ADR-0093.",
+      "description": "Common governed interface for network-awai/app-kensaku under ADR-2608130100 and ADR-0093.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
@@ -1986,10 +1986,10 @@
     }
   },
   "ontology": {
-    "apiName": "networkAwaiAppSearch",
-    "description": "Ontology for the network-awai app-search system covering search paths, WASM artifacts, MCP components, vector databases, and publication provenance.",
+    "apiName": "networkAwaiAppKensaku",
+    "description": "Ontology for the network-awai app-kensaku system covering search paths, WASM artifacts, MCP components, vector databases, and publication provenance.",
     "displayName": "App Search Ontology",
-    "rid": "ri.ontology.main.ontology.network-awai-app-search-v1"
+    "rid": "ri.ontology.main.ontology.network-awai-app-kensaku-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
