@@ -7,72 +7,31 @@ import type {
   ApplyBatchActionOptions,
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
+import type { VectorStore } from '../objects/VectorStore.js';
 
 export namespace reindexVectorStore {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    createdAt: {
-      displayName: 'CreatedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    dimensionCount: {
-      displayName: 'DimensionCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
     documentCount: {
-      displayName: 'DocumentCount';
+      displayName: 'documentCount';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'integer';
-    };
-    egressPermitted: {
-      displayName: 'EgressPermitted';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    executionMode: {
-      displayName: 'ExecutionMode';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    governanceStatus: {
-      displayName: 'GovernanceStatus';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     lastIndexedAt: {
-      displayName: 'LastIndexedAt';
+      displayName: 'lastIndexedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    storeName: {
-      displayName: 'StoreName';
+    objectToModifyParameter: {
+      displayName: 'Modify object';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: ActionMetadata.DataType.Object<VectorStore>;
     };
-    updatedAt: {
-      displayName: 'UpdatedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    validationDigest: {
-      displayName: 'ValidationDigest';
+    state: {
+      displayName: 'state';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,36 +39,22 @@ export namespace reindexVectorStore {
   };
 
   /**
-   * Triggers a full reindexing of the vector store documents.
+   * Marks a vector store as reindexing or ready and records the document count.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly dimensionCount: ActionParam.PrimitiveType<'integer'>;
-
-    readonly documentCount: ActionParam.PrimitiveType<'integer'>;
-
-    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
-
-    readonly executionMode: ActionParam.PrimitiveType<'string'>;
-
-    readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+    readonly documentCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly lastIndexedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly storeName: ActionParam.PrimitiveType<'string'>;
+    readonly objectToModifyParameter: ActionParam.ObjectType<VectorStore>;
 
-    readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+    readonly state: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers a full reindexing of the vector store documents.
+     * Marks a vector store as reindexing or ready and records the document count.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: reindexVectorStore.Params,
@@ -124,33 +69,26 @@ export namespace reindexVectorStore {
 }
 
 /**
- * Triggers a full reindexing of the vector store documents.
+ * Marks a vector store as reindexing or ready and records the document count.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} dimensionCount
- * @param {ActionParam.PrimitiveType<"integer">} documentCount
- * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"integer">} [documentCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastIndexedAt]
- * @param {ActionParam.PrimitiveType<"string">} storeName
- * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
- * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.ObjectType<VectorStore>} objectToModifyParameter
+ * @param {ActionParam.PrimitiveType<"string">} state
  */
 export interface reindexVectorStore extends ActionDefinition<reindexVectorStore.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'reindexVectorStore';
-    description: 'Triggers a full reindexing of the vector store documents.';
+    description: 'Marks a vector store as reindexing or ready and records the document count.';
     displayName: 'Reindex Vector Store';
     modifiedEntities: {
       VectorStore: {
-        created: true;
-        modified: false;
+        created: false;
+        modified: true;
       };
     };
     parameters: reindexVectorStore.ParamsDefinition;

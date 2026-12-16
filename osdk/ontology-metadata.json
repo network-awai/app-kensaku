@@ -1,216 +1,85 @@
 {
   "actionTypes": {
-    "approve-publication": {
-      "apiName": "approve-publication",
-      "description": "Approves a pending publication record for release.",
-      "displayName": "Approve Publication",
+    "clear-history": {
+      "apiName": "clear-history",
+      "description": "Deletes every history entry searched before clearedBefore.",
+      "displayName": "Clear History",
       "operations": [
         {
-          "objectTypeApiName": "PublicationRecord",
-          "type": "createObject"
+          "objectTypeApiName": "SearchHistory",
+          "type": "modifyObject"
         }
       ],
       "parameters": {
-        "createdAt": {
+        "clearedBefore": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "CreatedAt",
+          "displayName": "clearedBefore",
           "required": true,
           "typeClasses": []
         },
-        "egressPermitted": {
+        "objectToModifyParameter": {
           "dataType": {
-            "type": "boolean"
+            "objectApiName": "SearchHistory",
+            "objectTypeApiName": "SearchHistory",
+            "type": "object"
           },
           "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isApproved": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsApproved",
-          "required": true,
-          "typeClasses": []
-        },
-        "publicationId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PublicationId",
-          "required": true,
-          "typeClasses": []
-        },
-        "publishedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "PublishedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "publishedBy": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PublishedBy",
-          "required": true,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
+          "displayName": "Modify object",
           "required": true,
           "typeClasses": []
         }
       },
-      "rid": "ri.action.approve-publication",
+      "rid": "ri.action.clear-history",
       "status": "ACTIVE"
     },
-    "complete-migration": {
-      "apiName": "complete-migration",
-      "description": "Marks a migration plan as completed after successful execution.",
-      "displayName": "Complete Migration",
+    "create-ranking-signal": {
+      "apiName": "create-ranking-signal",
+      "description": "Adds a weighted ranking signal to an index.",
+      "displayName": "Add Ranking Signal",
       "operations": [
         {
-          "objectTypeApiName": "MigrationPlan",
+          "objectTypeApiName": "RankingSignal",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "completedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CompletedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
+        "enabled": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
+          "displayName": "enabled",
+          "required": false,
           "typeClasses": []
         },
-        "entityId": {
+        "indexId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EntityId",
+          "displayName": "indexId",
           "required": true,
-          "typeClasses": []
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "configuredFailureMessage": "Invalid input",
+                "lte": 128,
+                "regex": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                "type": "text"
+              }
+            }
+          }
         },
-        "executionMode": {
+        "kind": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ExecutionMode",
+          "displayName": "kind",
           "required": true,
           "typeClasses": [],
           "validation": {
@@ -218,12 +87,24 @@
               "allowedValues": {
                 "options": [
                   {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
+                    "displayName": "lexical",
+                    "value": "lexical"
                   },
                   {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
+                    "displayName": "semantic",
+                    "value": "semantic"
+                  },
+                  {
+                    "displayName": "freshness",
+                    "value": "freshness"
+                  },
+                  {
+                    "displayName": "domainAuthority",
+                    "value": "domainAuthority"
+                  },
+                  {
+                    "displayName": "personal",
+                    "value": "personal"
                   }
                 ],
                 "otherValuesAllowed": false,
@@ -232,419 +113,210 @@
             }
           }
         },
-        "governanceStatus": {
+        "name": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "GovernanceStatus",
+          "displayName": "name",
           "required": true,
           "typeClasses": [],
           "validation": {
             "defaultValidation": {
               "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
+                "lte": 128,
+                "type": "text"
               }
             }
           }
         },
-        "isCompleted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsCompleted",
-          "required": false,
-          "typeClasses": []
-        },
-        "migrationId": {
+        "signalId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MigrationId",
+          "displayName": "signalId",
           "required": true,
-          "typeClasses": []
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "configuredFailureMessage": "Invalid input",
+                "lte": 128,
+                "regex": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                "type": "text"
+              }
+            }
+          }
         },
-        "sourceVersion": {
+        "weight": {
           "dataType": {
-            "type": "string"
+            "type": "double"
           },
           "description": "",
-          "displayName": "SourceVersion",
-          "required": true,
-          "typeClasses": []
-        },
-        "targetVersion": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TargetVersion",
-          "required": true,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
+          "displayName": "weight",
           "required": true,
           "typeClasses": []
         }
       },
-      "rid": "ri.action.complete-migration",
+      "rid": "ri.action.create-ranking-signal",
       "status": "ACTIVE"
     },
-    "deploy-mcp-component": {
-      "apiName": "deploy-mcp-component",
-      "description": "Deploys an MCP component to the production environment.",
-      "displayName": "Deploy MCP Component",
+    "create-search-history": {
+      "apiName": "create-search-history",
+      "description": "Creates the user's search history settings.",
+      "displayName": "Create Search History",
       "operations": [
         {
-          "objectTypeApiName": "McpComponent",
+          "objectTypeApiName": "SearchHistory",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "componentName": {
+        "historyId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ComponentName",
-          "required": true,
-          "typeClasses": []
-        },
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "deployedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DeployedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "entryPoint": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntryPoint",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
+          "displayName": "historyId",
           "required": true,
           "typeClasses": [],
           "validation": {
             "defaultValidation": {
               "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
+                "configuredFailureMessage": "Invalid input",
+                "lte": 128,
+                "regex": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                "type": "text"
               }
             }
           }
         },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isDeployed": {
+        "paused": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsDeployed",
+          "displayName": "paused",
           "required": true,
           "typeClasses": []
         },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.deploy-mcp-component",
-      "status": "ACTIVE"
-    },
-    "publish-wasm-artifact": {
-      "apiName": "publish-wasm-artifact",
-      "description": "Marks a WASM artifact as published and creates a publication record.",
-      "displayName": "Publish WASM Artifact",
-      "operations": [
-        {
-          "objectTypeApiName": "WasmArtifact",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "artifactName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ArtifactName",
-          "required": true,
-          "typeClasses": []
-        },
-        "buildTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "BuildTimestamp",
-          "required": false,
-          "typeClasses": []
-        },
-        "byteSize": {
+        "retentionDays": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "ByteSize",
-          "required": true,
-          "typeClasses": []
-        },
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isPublished": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPublished",
-          "required": true,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
+          "displayName": "retentionDays",
           "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
           "typeClasses": []
         }
       },
-      "rid": "ri.action.publish-wasm-artifact",
+      "rid": "ri.action.create-search-history",
       "status": "ACTIVE"
     },
-    "reindex-vector-store": {
-      "apiName": "reindex-vector-store",
-      "description": "Triggers a full reindexing of the vector store documents.",
-      "displayName": "Reindex Vector Store",
+    "create-search-index": {
+      "apiName": "create-search-index",
+      "description": "Creates an index; vector and hybrid indexes need a ready vector store.",
+      "displayName": "Create Index",
+      "operations": [
+        {
+          "objectTypeApiName": "SearchIndex",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "indexId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "indexId",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "configuredFailureMessage": "Invalid input",
+                "lte": 128,
+                "regex": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                "type": "text"
+              }
+            }
+          }
+        },
+        "kind": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "kind",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "lexical",
+                    "value": "lexical"
+                  },
+                  {
+                    "displayName": "vector",
+                    "value": "vector"
+                  },
+                  {
+                    "displayName": "hybrid",
+                    "value": "hybrid"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "name": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "name",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 128,
+                "type": "text"
+              }
+            }
+          }
+        },
+        "vectorStoreId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "vectorStoreId",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 128,
+                "type": "text"
+              }
+            }
+          }
+        }
+      },
+      "rid": "ri.action.create-search-index",
+      "status": "ACTIVE"
+    },
+    "create-vector-store": {
+      "apiName": "create-vector-store",
+      "description": "Registers a vector store.",
+      "displayName": "Create Vector Store",
       "operations": [
         {
           "objectTypeApiName": "VectorStore",
@@ -652,39 +324,12 @@
         }
       ],
       "parameters": {
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
         "dimensionCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "DimensionCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "documentCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "DocumentCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
+          "displayName": "dimensionCount",
           "required": true,
           "typeClasses": []
         },
@@ -693,262 +338,1574 @@
             "type": "string"
           },
           "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
+          "displayName": "entityId",
           "required": true,
           "typeClasses": [],
           "validation": {
             "defaultValidation": {
               "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
+                "configuredFailureMessage": "Invalid input",
+                "lte": 128,
+                "regex": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                "type": "text"
               }
             }
           }
         },
-        "governanceStatus": {
+        "searchPathId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "lastIndexedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastIndexedAt",
+          "displayName": "searchPathId",
           "required": false,
-          "typeClasses": []
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 128,
+                "type": "text"
+              }
+            }
+          }
         },
         "storeName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "StoreName",
+          "displayName": "storeName",
           "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 128,
+                "type": "text"
+              }
+            }
+          }
+        }
+      },
+      "rid": "ri.action.create-vector-store",
+      "status": "ACTIVE"
+    },
+    "define-search-path": {
+      "apiName": "define-search-path",
+      "description": "Defines a search path. Deprecated (LanceDB / Tonbo) paths are refused.",
+      "displayName": "Define Search Path",
+      "operations": [
+        {
+          "objectTypeApiName": "SearchPath",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "entityId",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "configuredFailureMessage": "Invalid input",
+                "lte": 128,
+                "regex": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                "type": "text"
+              }
+            }
+          }
+        },
+        "isActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "isActive",
+          "required": false,
           "typeClasses": []
         },
-        "updatedAt": {
+        "lastModified": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "UpdatedAt",
+          "displayName": "lastModified",
           "required": false,
           "typeClasses": []
         },
-        "validationDigest": {
+        "pathClass": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ValidationDigest",
+          "displayName": "pathClass",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "ivf",
+                    "value": "ivf"
+                  },
+                  {
+                    "displayName": "ivfPq",
+                    "value": "ivfPq"
+                  },
+                  {
+                    "displayName": "deprecated",
+                    "value": "deprecated"
+                  },
+                  {
+                    "displayName": "compatOnly",
+                    "value": "compatOnly"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "pathExpression": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "pathExpression",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 512,
+                "type": "text"
+              }
+            }
+          }
+        }
+      },
+      "rid": "ri.action.define-search-path",
+      "status": "ACTIVE"
+    },
+    "delete-history-entry": {
+      "apiName": "delete-history-entry",
+      "description": "Deletes one query from the search history.",
+      "displayName": "Delete History Entry",
+      "operations": [
+        {
+          "objectTypeApiName": "SearchHistoryEntry",
+          "type": "deleteObject"
+        }
+      ],
+      "parameters": {
+        "objectToDeleteParameter": {
+          "dataType": {
+            "objectApiName": "SearchHistoryEntry",
+            "objectTypeApiName": "SearchHistoryEntry",
+            "type": "object"
+          },
+          "description": "",
+          "displayName": "Delete object",
           "required": true,
           "typeClasses": []
         }
       },
+      "rid": "ri.action.delete-history-entry",
+      "status": "ACTIVE"
+    },
+    "delete-ranking-signal": {
+      "apiName": "delete-ranking-signal",
+      "description": "Removes a ranking signal.",
+      "displayName": "Remove Ranking Signal",
+      "operations": [
+        {
+          "objectTypeApiName": "RankingSignal",
+          "type": "deleteObject"
+        }
+      ],
+      "parameters": {
+        "objectToDeleteParameter": {
+          "dataType": {
+            "objectApiName": "RankingSignal",
+            "objectTypeApiName": "RankingSignal",
+            "type": "object"
+          },
+          "description": "",
+          "displayName": "Delete object",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.delete-ranking-signal",
+      "status": "ACTIVE"
+    },
+    "delete-search-index": {
+      "apiName": "delete-search-index",
+      "description": "Deletes an empty index.",
+      "displayName": "Delete Index",
+      "operations": [
+        {
+          "objectTypeApiName": "SearchIndex",
+          "type": "deleteObject"
+        }
+      ],
+      "parameters": {
+        "objectToDeleteParameter": {
+          "dataType": {
+            "objectApiName": "SearchIndex",
+            "objectTypeApiName": "SearchIndex",
+            "type": "object"
+          },
+          "description": "",
+          "displayName": "Delete object",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.delete-search-index",
+      "status": "ACTIVE"
+    },
+    "delete-search-path": {
+      "apiName": "delete-search-path",
+      "description": "Deletes a search path no vector store uses.",
+      "displayName": "Delete Search Path",
+      "operations": [
+        {
+          "objectTypeApiName": "SearchPath",
+          "type": "deleteObject"
+        }
+      ],
+      "parameters": {
+        "objectToDeleteParameter": {
+          "dataType": {
+            "objectApiName": "SearchPath",
+            "objectTypeApiName": "SearchPath",
+            "type": "object"
+          },
+          "description": "",
+          "displayName": "Delete object",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.delete-search-path",
+      "status": "ACTIVE"
+    },
+    "delete-search-query": {
+      "apiName": "delete-search-query",
+      "description": "Deletes a query with its result pages, results and history entries.",
+      "displayName": "Delete Query",
+      "operations": [
+        {
+          "objectTypeApiName": "SearchQuery",
+          "type": "deleteObject"
+        }
+      ],
+      "parameters": {
+        "objectToDeleteParameter": {
+          "dataType": {
+            "objectApiName": "SearchQuery",
+            "objectTypeApiName": "SearchQuery",
+            "type": "object"
+          },
+          "description": "",
+          "displayName": "Delete object",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.delete-search-query",
+      "status": "ACTIVE"
+    },
+    "delete-vector-store": {
+      "apiName": "delete-vector-store",
+      "description": "Deletes a vector store no index uses.",
+      "displayName": "Delete Vector Store",
+      "operations": [
+        {
+          "objectTypeApiName": "VectorStore",
+          "type": "deleteObject"
+        }
+      ],
+      "parameters": {
+        "objectToDeleteParameter": {
+          "dataType": {
+            "objectApiName": "VectorStore",
+            "objectTypeApiName": "VectorStore",
+            "type": "object"
+          },
+          "description": "",
+          "displayName": "Delete object",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.delete-vector-store",
+      "status": "ACTIVE"
+    },
+    "index-document": {
+      "apiName": "index-document",
+      "description": "Adds a web page or a sibling-app object (by reference) to an index.",
+      "displayName": "Index Document",
+      "operations": [
+        {
+          "objectTypeApiName": "Document",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "contentHash": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "contentHash",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "configuredFailureMessage": "Invalid input",
+                "lte": 71,
+                "regex": "^sha256:[0-9a-f]{64}$",
+                "type": "text"
+              }
+            }
+          }
+        },
+        "contentUpdatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "contentUpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "documentId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "documentId",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "configuredFailureMessage": "Invalid input",
+                "lte": 128,
+                "regex": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                "type": "text"
+              }
+            }
+          }
+        },
+        "indexId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "indexId",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "configuredFailureMessage": "Invalid input",
+                "lte": 128,
+                "regex": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                "type": "text"
+              }
+            }
+          }
+        },
+        "language": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "language",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 16,
+                "type": "text"
+              }
+            }
+          }
+        },
+        "mimeType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "mimeType",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 128,
+                "type": "text"
+              }
+            }
+          }
+        },
+        "snippet": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "snippet",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 2048,
+                "type": "text"
+              }
+            }
+          }
+        },
+        "sourceFileId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "sourceFileId",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 128,
+                "type": "text"
+              }
+            }
+          }
+        },
+        "sourceId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "sourceId",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "configuredFailureMessage": "Invalid input",
+                "lte": 128,
+                "regex": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                "type": "text"
+              }
+            }
+          }
+        },
+        "sourceKind": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "sourceKind",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "web",
+                    "value": "web"
+                  },
+                  {
+                    "displayName": "local",
+                    "value": "local"
+                  },
+                  {
+                    "displayName": "otegamiMessage",
+                    "value": "otegamiMessage"
+                  },
+                  {
+                    "displayName": "hozonFile",
+                    "value": "hozonFile"
+                  },
+                  {
+                    "displayName": "memoNote",
+                    "value": "memoNote"
+                  },
+                  {
+                    "displayName": "renrakusakiPerson",
+                    "value": "renrakusakiPerson"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "sourceMessageId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "sourceMessageId",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 128,
+                "type": "text"
+              }
+            }
+          }
+        },
+        "sourceNoteId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "sourceNoteId",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 128,
+                "type": "text"
+              }
+            }
+          }
+        },
+        "sourceObjectPrimaryKey": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "sourceObjectPrimaryKey",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 128,
+                "type": "text"
+              }
+            }
+          }
+        },
+        "sourcePersonId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "sourcePersonId",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 128,
+                "type": "text"
+              }
+            }
+          }
+        },
+        "title": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "title",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 512,
+                "type": "text"
+              }
+            }
+          }
+        },
+        "url": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "url",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "configuredFailureMessage": "Invalid input",
+                "lte": 2048,
+                "regex": "^(https://|awai://)[^\\s]+$",
+                "type": "text"
+              }
+            }
+          }
+        }
+      },
+      "rid": "ri.action.index-document",
+      "status": "ACTIVE"
+    },
+    "register-search-source": {
+      "apiName": "register-search-source",
+      "description": "Adds the web or a sibling app's object type as a search source.",
+      "displayName": "Add Search Source",
+      "operations": [
+        {
+          "objectTypeApiName": "SearchSource",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "displayName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "displayName",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 128,
+                "type": "text"
+              }
+            }
+          }
+        },
+        "enabled": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "enabled",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "sourceId",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "configuredFailureMessage": "Invalid input",
+                "lte": 128,
+                "regex": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                "type": "text"
+              }
+            }
+          }
+        },
+        "sourceKind": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "sourceKind",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "web",
+                    "value": "web"
+                  },
+                  {
+                    "displayName": "local",
+                    "value": "local"
+                  },
+                  {
+                    "displayName": "otegamiMessage",
+                    "value": "otegamiMessage"
+                  },
+                  {
+                    "displayName": "hozonFile",
+                    "value": "hozonFile"
+                  },
+                  {
+                    "displayName": "memoNote",
+                    "value": "memoNote"
+                  },
+                  {
+                    "displayName": "renrakusakiPerson",
+                    "value": "renrakusakiPerson"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "sourceObjectTypeApiName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "sourceObjectTypeApiName",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 128,
+                "type": "text"
+              }
+            }
+          }
+        },
+        "sourceOntologyRid": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "sourceOntologyRid",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 256,
+                "type": "text"
+              }
+            }
+          }
+        },
+        "sourceRepo": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "sourceRepo",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "configuredFailureMessage": "Invalid input",
+                "lte": 128,
+                "regex": "^network-awai/[a-z0-9-]+$",
+                "type": "text"
+              }
+            }
+          }
+        }
+      },
+      "rid": "ri.action.register-search-source",
+      "status": "ACTIVE"
+    },
+    "reindex-vector-store": {
+      "apiName": "reindex-vector-store",
+      "description": "Marks a vector store as reindexing or ready and records the document count.",
+      "displayName": "Reindex Vector Store",
+      "operations": [
+        {
+          "objectTypeApiName": "VectorStore",
+          "type": "modifyObject"
+        }
+      ],
+      "parameters": {
+        "documentCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "documentCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "lastIndexedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "lastIndexedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "objectToModifyParameter": {
+          "dataType": {
+            "objectApiName": "VectorStore",
+            "objectTypeApiName": "VectorStore",
+            "type": "object"
+          },
+          "description": "",
+          "displayName": "Modify object",
+          "required": true,
+          "typeClasses": []
+        },
+        "state": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "state",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "provisioning",
+                    "value": "provisioning"
+                  },
+                  {
+                    "displayName": "ready",
+                    "value": "ready"
+                  },
+                  {
+                    "displayName": "reindexing",
+                    "value": "reindexing"
+                  },
+                  {
+                    "displayName": "retired",
+                    "value": "retired"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        }
+      },
       "rid": "ri.action.reindex-vector-store",
+      "status": "ACTIVE"
+    },
+    "remove-document": {
+      "apiName": "remove-document",
+      "description": "Removes a document from its index and drops its results.",
+      "displayName": "Remove Document",
+      "operations": [
+        {
+          "objectTypeApiName": "Document",
+          "type": "deleteObject"
+        }
+      ],
+      "parameters": {
+        "objectToDeleteParameter": {
+          "dataType": {
+            "objectApiName": "Document",
+            "objectTypeApiName": "Document",
+            "type": "object"
+          },
+          "description": "",
+          "displayName": "Delete object",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.remove-document",
+      "status": "ACTIVE"
+    },
+    "remove-search-source": {
+      "apiName": "remove-search-source",
+      "description": "Removes a source and the documents indexed from it.",
+      "displayName": "Remove Search Source",
+      "operations": [
+        {
+          "objectTypeApiName": "SearchSource",
+          "type": "deleteObject"
+        }
+      ],
+      "parameters": {
+        "objectToDeleteParameter": {
+          "dataType": {
+            "objectApiName": "SearchSource",
+            "objectTypeApiName": "SearchSource",
+            "type": "object"
+          },
+          "description": "",
+          "displayName": "Delete object",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.remove-search-source",
+      "status": "ACTIVE"
+    },
+    "run-query": {
+      "apiName": "run-query",
+      "description": "Runs a search and records the result page and, unless paused, a history entry.",
+      "displayName": "Run Query",
+      "operations": [
+        {
+          "objectTypeApiName": "SearchQuery",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "language": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "language",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "configuredFailureMessage": "Invalid input",
+                "lte": 16,
+                "regex": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+                "type": "text"
+              }
+            }
+          }
+        },
+        "pageSize": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "pageSize",
+          "required": false,
+          "typeClasses": []
+        },
+        "queryId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "queryId",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "configuredFailureMessage": "Invalid input",
+                "lte": 128,
+                "regex": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+                "type": "text"
+              }
+            }
+          }
+        },
+        "queryText": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "queryText",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 512,
+                "type": "text"
+              }
+            }
+          }
+        },
+        "scope": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "scope",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "all",
+                    "value": "all"
+                  },
+                  {
+                    "displayName": "web",
+                    "value": "web"
+                  },
+                  {
+                    "displayName": "apps",
+                    "value": "apps"
+                  },
+                  {
+                    "displayName": "local",
+                    "value": "local"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "sourceKinds": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "sourceKinds",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 256,
+                "type": "text"
+              }
+            }
+          }
+        }
+      },
+      "rid": "ri.action.run-query",
+      "status": "ACTIVE"
+    },
+    "update-document": {
+      "apiName": "update-document",
+      "description": "Refreshes an indexed document's title, snippet or content hash; marks it stale or indexed.",
+      "displayName": "Update Document",
+      "operations": [
+        {
+          "objectTypeApiName": "Document",
+          "type": "modifyObject"
+        }
+      ],
+      "parameters": {
+        "contentHash": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "contentHash",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "configuredFailureMessage": "Invalid input",
+                "lte": 71,
+                "regex": "^sha256:[0-9a-f]{64}$",
+                "type": "text"
+              }
+            }
+          }
+        },
+        "contentUpdatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "contentUpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "objectToModifyParameter": {
+          "dataType": {
+            "objectApiName": "Document",
+            "objectTypeApiName": "Document",
+            "type": "object"
+          },
+          "description": "",
+          "displayName": "Modify object",
+          "required": true,
+          "typeClasses": []
+        },
+        "snippet": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "snippet",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 2048,
+                "type": "text"
+              }
+            }
+          }
+        },
+        "state": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "state",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "pending",
+                    "value": "pending"
+                  },
+                  {
+                    "displayName": "indexed",
+                    "value": "indexed"
+                  },
+                  {
+                    "displayName": "stale",
+                    "value": "stale"
+                  },
+                  {
+                    "displayName": "removed",
+                    "value": "removed"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "title": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "title",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 512,
+                "type": "text"
+              }
+            }
+          }
+        }
+      },
+      "rid": "ri.action.update-document",
+      "status": "ACTIVE"
+    },
+    "update-ranking-signal": {
+      "apiName": "update-ranking-signal",
+      "description": "Changes a signal's weight or turns it on or off.",
+      "displayName": "Tune Ranking Signal",
+      "operations": [
+        {
+          "objectTypeApiName": "RankingSignal",
+          "type": "modifyObject"
+        }
+      ],
+      "parameters": {
+        "enabled": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "enabled",
+          "required": false,
+          "typeClasses": []
+        },
+        "objectToModifyParameter": {
+          "dataType": {
+            "objectApiName": "RankingSignal",
+            "objectTypeApiName": "RankingSignal",
+            "type": "object"
+          },
+          "description": "",
+          "displayName": "Modify object",
+          "required": true,
+          "typeClasses": []
+        },
+        "weight": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "weight",
+          "required": false,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.update-ranking-signal",
+      "status": "ACTIVE"
+    },
+    "update-search-history": {
+      "apiName": "update-search-history",
+      "description": "Pauses or resumes history and sets the retention.",
+      "displayName": "Pause or Resume History",
+      "operations": [
+        {
+          "objectTypeApiName": "SearchHistory",
+          "type": "modifyObject"
+        }
+      ],
+      "parameters": {
+        "objectToModifyParameter": {
+          "dataType": {
+            "objectApiName": "SearchHistory",
+            "objectTypeApiName": "SearchHistory",
+            "type": "object"
+          },
+          "description": "",
+          "displayName": "Modify object",
+          "required": true,
+          "typeClasses": []
+        },
+        "paused": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "paused",
+          "required": false,
+          "typeClasses": []
+        },
+        "retentionDays": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "retentionDays",
+          "required": false,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.update-search-history",
+      "status": "ACTIVE"
+    },
+    "update-search-index": {
+      "apiName": "update-search-index",
+      "description": "Renames an index or changes its state (building, ready, degraded).",
+      "displayName": "Update Index",
+      "operations": [
+        {
+          "objectTypeApiName": "SearchIndex",
+          "type": "modifyObject"
+        }
+      ],
+      "parameters": {
+        "lastBuiltAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "lastBuiltAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "name": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "name",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 128,
+                "type": "text"
+              }
+            }
+          }
+        },
+        "objectToModifyParameter": {
+          "dataType": {
+            "objectApiName": "SearchIndex",
+            "objectTypeApiName": "SearchIndex",
+            "type": "object"
+          },
+          "description": "",
+          "displayName": "Modify object",
+          "required": true,
+          "typeClasses": []
+        },
+        "state": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "state",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "building",
+                    "value": "building"
+                  },
+                  {
+                    "displayName": "ready",
+                    "value": "ready"
+                  },
+                  {
+                    "displayName": "degraded",
+                    "value": "degraded"
+                  },
+                  {
+                    "displayName": "retired",
+                    "value": "retired"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        }
+      },
+      "rid": "ri.action.update-search-index",
+      "status": "ACTIVE"
+    },
+    "update-search-path": {
+      "apiName": "update-search-path",
+      "description": "Turns a search path on or off or edits its expression.",
+      "displayName": "Activate or Deactivate Search Path",
+      "operations": [
+        {
+          "objectTypeApiName": "SearchPath",
+          "type": "modifyObject"
+        }
+      ],
+      "parameters": {
+        "isActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "isActive",
+          "required": false,
+          "typeClasses": []
+        },
+        "lastModified": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "lastModified",
+          "required": false,
+          "typeClasses": []
+        },
+        "objectToModifyParameter": {
+          "dataType": {
+            "objectApiName": "SearchPath",
+            "objectTypeApiName": "SearchPath",
+            "type": "object"
+          },
+          "description": "",
+          "displayName": "Modify object",
+          "required": true,
+          "typeClasses": []
+        },
+        "pathExpression": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "pathExpression",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 512,
+                "type": "text"
+              }
+            }
+          }
+        }
+      },
+      "rid": "ri.action.update-search-path",
+      "status": "ACTIVE"
+    },
+    "update-search-source": {
+      "apiName": "update-search-source",
+      "description": "Renames, enables or disables a source, or records a sync.",
+      "displayName": "Update Search Source",
+      "operations": [
+        {
+          "objectTypeApiName": "SearchSource",
+          "type": "modifyObject"
+        }
+      ],
+      "parameters": {
+        "displayName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "displayName",
+          "required": false,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "lte": 128,
+                "type": "text"
+              }
+            }
+          }
+        },
+        "enabled": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "enabled",
+          "required": false,
+          "typeClasses": []
+        },
+        "lastSyncedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "lastSyncedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "objectToModifyParameter": {
+          "dataType": {
+            "objectApiName": "SearchSource",
+            "objectTypeApiName": "SearchSource",
+            "type": "object"
+          },
+          "description": "",
+          "displayName": "Modify object",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.update-search-source",
       "status": "ACTIVE"
     }
   },
   "actionTypesFullMetadata": {},
-  "interfaceTypes": {
-    "DomainGovernedArtifact": {
-      "allExtendsInterfaces": [],
-      "allLinks": {},
-      "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
-          "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
-          "typeClasses": []
-        },
-        "executionMode": {
-          "apiName": "executionMode",
-          "dataType": {
-            "type": "string"
-          },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
-          "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
-          "typeClasses": []
-        },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
-          "dataType": {
-            "type": "string"
-          },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
-          "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "apiName": "validationDigest",
-          "dataType": {
-            "type": "string"
-          },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
-          "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
-          "typeClasses": []
-        }
-      },
-      "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/app-kensaku under ADR-2608130100 and ADR-0093.",
-      "displayName": "DomainGovernedArtifact",
-      "extendsInterfaces": [],
-      "implementedByObjectTypes": [],
-      "links": {},
-      "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
-          "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
-          "typeClasses": []
-        },
-        "executionMode": {
-          "apiName": "executionMode",
-          "dataType": {
-            "type": "string"
-          },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
-          "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
-          "typeClasses": []
-        },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
-          "dataType": {
-            "type": "string"
-          },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
-          "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "apiName": "validationDigest",
-          "dataType": {
-            "type": "string"
-          },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
-          "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
-          "typeClasses": []
-        }
-      },
-      "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
-    }
-  },
+  "interfaceTypes": {},
   "objectTypes": {
-    "McpComponent": {
+    "Document": {
       "implementsInterfaces": [],
-      "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
-          "actionTypes": {},
-          "links": {},
-          "properties": {},
-          "propertiesV2": {}
-        }
-      },
+      "implementsInterfaces2": {},
       "linkTypes": [
         {
-          "apiName": "consumedArtifacts",
+          "apiName": "searchIndex",
+          "cardinality": "ONE",
+          "displayName": "searchIndex",
+          "foreignKeyPropertyApiName": "indexId",
+          "linkTypeRid": "ri.SearchIndex.search-index-contains-document.Document",
+          "objectTypeApiName": "SearchIndex",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "results",
           "cardinality": "MANY",
-          "displayName": "consumedArtifacts",
-          "linkTypeRid": "ri.McpComponent.mcp-component-consumes-wasm.WasmArtifact",
-          "objectTypeApiName": "WasmArtifact",
+          "displayName": "results",
+          "linkTypeRid": "ri.Document.document-appears-as-result.SearchResult",
+          "objectTypeApiName": "SearchResult",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "searchSource",
+          "cardinality": "ONE",
+          "displayName": "searchSource",
+          "foreignKeyPropertyApiName": "sourceId",
+          "linkTypeRid": "ri.SearchSource.search-source-provides-document.Document",
+          "objectTypeApiName": "SearchSource",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "sourceMessage",
+          "cardinality": "ONE",
+          "displayName": "sourceMessage",
+          "foreignKeyPropertyApiName": "sourceMessageId",
+          "linkTypeRid": "ri.Message.message-indexed-as-document.Document",
+          "objectTypeApiName": "Message",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "sourceFile",
+          "cardinality": "ONE",
+          "displayName": "sourceFile",
+          "foreignKeyPropertyApiName": "sourceFileId",
+          "linkTypeRid": "ri.File.file-indexed-as-document.Document",
+          "objectTypeApiName": "File",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "sourceNote",
+          "cardinality": "ONE",
+          "displayName": "sourceNote",
+          "foreignKeyPropertyApiName": "sourceNoteId",
+          "linkTypeRid": "ri.Note.note-indexed-as-document.Document",
+          "objectTypeApiName": "Note",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "sourcePerson",
+          "cardinality": "ONE",
+          "displayName": "sourcePerson",
+          "foreignKeyPropertyApiName": "sourcePersonId",
+          "linkTypeRid": "ri.Person.person-indexed-as-document.Document",
+          "objectTypeApiName": "Person",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "McpComponent",
+        "apiName": "Document",
         "datasources": [],
-        "description": "A Model Context Protocol component rendered via ClojureScript for search interactions.",
-        "displayName": "MCP Component",
+        "description": "An indexed item: a web page or an object from a sibling Awai app referenced through its source.",
+        "displayName": "Document",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "entityId",
+        "primaryKey": "documentId",
         "properties": {
-          "componentName": {
+          "contentHash": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ComponentName",
-            "rid": "ri.McpComponent.componentName",
+            "displayName": "contentHash",
+            "rid": "ri.Document.contentHash",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "contentUpdatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "contentUpdatedAt",
+            "rid": "ri.Document.contentUpdatedAt",
             "status": {
               "type": "active"
             },
@@ -959,92 +1916,196 @@
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.McpComponent.createdAt",
+            "description": "When the record was created (UTC).",
+            "displayName": "createdAt",
+            "rid": "ri.Document.createdAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "deployedAt": {
+          "documentId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "documentId",
+            "rid": "ri.Document.documentId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "indexId": {
+            "dataType": {
+              "type": "string"
+            },
+            "description": "Index the document belongs to.",
+            "displayName": "indexId",
+            "rid": "ri.Document.indexId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "indexedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "DeployedAt",
-            "rid": "ri.McpComponent.deployedAt",
+            "displayName": "indexedAt",
+            "rid": "ri.Document.indexedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.McpComponent.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityId": {
+          "language": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntityId",
-            "rid": "ri.McpComponent.entityId",
+            "displayName": "language",
+            "rid": "ri.Document.language",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entryPoint": {
+          "mimeType": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntryPoint",
-            "rid": "ri.McpComponent.entryPoint",
+            "displayName": "mimeType",
+            "rid": "ri.Document.mimeType",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "executionMode": {
+          "snippet": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ExecutionMode",
-            "rid": "ri.McpComponent.executionMode",
+            "displayName": "snippet",
+            "rid": "ri.Document.snippet",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "governanceStatus": {
+          "sourceFileId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.McpComponent.governanceStatus",
+            "description": "hozon File primary key when sourceKind=hozonFile.",
+            "displayName": "sourceFileId",
+            "rid": "ri.Document.sourceFileId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDeployed": {
+          "sourceId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsDeployed",
-            "rid": "ri.McpComponent.isDeployed",
+            "description": "Search source the document came from.",
+            "displayName": "sourceId",
+            "rid": "ri.Document.sourceId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceKind": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "sourceKind",
+            "rid": "ri.Document.sourceKind",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceMessageId": {
+            "dataType": {
+              "type": "string"
+            },
+            "description": "otegami Message primary key when sourceKind=otegamiMessage.",
+            "displayName": "sourceMessageId",
+            "rid": "ri.Document.sourceMessageId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceNoteId": {
+            "dataType": {
+              "type": "string"
+            },
+            "description": "memo Note primary key when sourceKind=memoNote.",
+            "displayName": "sourceNoteId",
+            "rid": "ri.Document.sourceNoteId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceObjectPrimaryKey": {
+            "dataType": {
+              "type": "string"
+            },
+            "description": "Primary key of the referenced object in the source app.",
+            "displayName": "sourceObjectPrimaryKey",
+            "rid": "ri.Document.sourceObjectPrimaryKey",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourcePersonId": {
+            "dataType": {
+              "type": "string"
+            },
+            "description": "renrakusaki Person primary key when sourceKind=renrakusakiPerson.",
+            "displayName": "sourcePersonId",
+            "rid": "ri.Document.sourcePersonId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "state": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "state",
+            "rid": "ri.Document.state",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "title": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "title",
+            "rid": "ri.Document.title",
             "status": {
               "type": "active"
             },
@@ -1055,20 +2116,21 @@
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "UpdatedAt",
-            "rid": "ri.McpComponent.updatedAt",
+            "description": "When the record last changed (UTC).",
+            "displayName": "updatedAt",
+            "rid": "ri.Document.updatedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "validationDigest": {
+          "url": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ValidationDigest",
-            "rid": "ri.McpComponent.validationDigest",
+            "displayName": "url",
+            "rid": "ri.Document.url",
             "status": {
               "type": "active"
             },
@@ -1076,160 +2138,901 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.McpComponent",
+        "rid": "ri.Document",
         "status": "ACTIVE",
-        "titleProperty": "entityId"
+        "titleProperty": "title"
       },
       "sharedPropertyTypeMapping": {}
     },
-    "MigrationPlan": {
+    "File": {
       "implementsInterfaces": [],
-      "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
-          "actionTypes": {},
-          "links": {},
-          "properties": {},
-          "propertiesV2": {}
-        }
-      },
+      "implementsInterfaces2": {},
       "linkTypes": [
         {
-          "apiName": "affectedStores",
+          "apiName": "kensakuDocuments",
           "cardinality": "MANY",
-          "displayName": "affectedStores",
-          "linkTypeRid": "ri.MigrationPlan.migration-plan-affects-vector-store.VectorStore",
+          "displayName": "kensakuDocuments",
+          "linkTypeRid": "ri.File.file-indexed-as-document.Document",
+          "objectTypeApiName": "Document",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "File",
+        "datasources": [],
+        "displayName": "File",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "fileId",
+        "properties": {
+          "fileId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "fileId",
+            "rid": "ri.File.fileId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "name": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "name",
+            "rid": "ri.File.name",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.File",
+        "status": "ACTIVE",
+        "titleProperty": "name"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "Message": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kensakuDocuments",
+          "cardinality": "MANY",
+          "displayName": "kensakuDocuments",
+          "linkTypeRid": "ri.Message.message-indexed-as-document.Document",
+          "objectTypeApiName": "Document",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "Message",
+        "datasources": [],
+        "displayName": "Message",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "messageId",
+        "properties": {
+          "messageId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "messageId",
+            "rid": "ri.Message.messageId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "subject": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "subject",
+            "rid": "ri.Message.subject",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.Message",
+        "status": "ACTIVE",
+        "titleProperty": "subject"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "Note": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kensakuDocuments",
+          "cardinality": "MANY",
+          "displayName": "kensakuDocuments",
+          "linkTypeRid": "ri.Note.note-indexed-as-document.Document",
+          "objectTypeApiName": "Document",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "Note",
+        "datasources": [],
+        "displayName": "Note",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "noteId",
+        "properties": {
+          "noteId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "noteId",
+            "rid": "ri.Note.noteId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "title": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "title",
+            "rid": "ri.Note.title",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.Note",
+        "status": "ACTIVE",
+        "titleProperty": "title"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "Person": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kensakuDocuments",
+          "cardinality": "MANY",
+          "displayName": "kensakuDocuments",
+          "linkTypeRid": "ri.Person.person-indexed-as-document.Document",
+          "objectTypeApiName": "Document",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "Person",
+        "datasources": [],
+        "displayName": "Person",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "personId",
+        "properties": {
+          "displayName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "displayName",
+            "rid": "ri.Person.displayName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "personId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "personId",
+            "rid": "ri.Person.personId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.Person",
+        "status": "ACTIVE",
+        "titleProperty": "displayName"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "RankingSignal": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "searchIndex",
+          "cardinality": "ONE",
+          "displayName": "searchIndex",
+          "foreignKeyPropertyApiName": "indexId",
+          "linkTypeRid": "ri.SearchIndex.search-index-has-ranking-signal.RankingSignal",
+          "objectTypeApiName": "SearchIndex",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "RankingSignal",
+        "datasources": [],
+        "description": "A weighted signal that contributes to result ranking for one index.",
+        "displayName": "Ranking Signal",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "signalId",
+        "properties": {
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "description": "When the record was created (UTC).",
+            "displayName": "createdAt",
+            "rid": "ri.RankingSignal.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "enabled": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "enabled",
+            "rid": "ri.RankingSignal.enabled",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "indexId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "indexId",
+            "rid": "ri.RankingSignal.indexId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "kind": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "kind",
+            "rid": "ri.RankingSignal.kind",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "name": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "name",
+            "rid": "ri.RankingSignal.name",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "signalId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "signalId",
+            "rid": "ri.RankingSignal.signalId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "description": "When the record last changed (UTC).",
+            "displayName": "updatedAt",
+            "rid": "ri.RankingSignal.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "weight": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "weight",
+            "rid": "ri.RankingSignal.weight",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.RankingSignal",
+        "status": "ACTIVE",
+        "titleProperty": "name"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "ResultPage": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "searchQuery",
+          "cardinality": "ONE",
+          "displayName": "searchQuery",
+          "foreignKeyPropertyApiName": "queryId",
+          "linkTypeRid": "ri.SearchQuery.search-query-has-result-page.ResultPage",
+          "objectTypeApiName": "SearchQuery",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "results",
+          "cardinality": "MANY",
+          "displayName": "results",
+          "linkTypeRid": "ri.ResultPage.result-page-has-result.SearchResult",
+          "objectTypeApiName": "SearchResult",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "ResultPage",
+        "datasources": [],
+        "description": "One page of results returned for a query.",
+        "displayName": "Result Page",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "resultPageId",
+        "properties": {
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "description": "When the record was created (UTC).",
+            "displayName": "createdAt",
+            "rid": "ri.ResultPage.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "hasNextPage": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "hasNextPage",
+            "rid": "ri.ResultPage.hasNextPage",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pageNumber": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "pageNumber",
+            "rid": "ri.ResultPage.pageNumber",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pageSize": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "pageSize",
+            "rid": "ri.ResultPage.pageSize",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "queryId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "queryId",
+            "rid": "ri.ResultPage.queryId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resultPageId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "resultPageId",
+            "rid": "ri.ResultPage.resultPageId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalResults": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "totalResults",
+            "rid": "ri.ResultPage.totalResults",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "description": "When the record last changed (UTC).",
+            "displayName": "updatedAt",
+            "rid": "ri.ResultPage.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.ResultPage",
+        "status": "ACTIVE",
+        "titleProperty": "resultPageId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "SearchHistory": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "entries",
+          "cardinality": "MANY",
+          "displayName": "entries",
+          "linkTypeRid": "ri.SearchHistory.search-history-has-entry.SearchHistoryEntry",
+          "objectTypeApiName": "SearchHistoryEntry",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "SearchHistory",
+        "datasources": [],
+        "description": "The user's search history settings: paused or not, retention and the last clear.",
+        "displayName": "Search History",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "historyId",
+        "properties": {
+          "clearedBefore": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "description": "Entries searched before this time were deleted by clear-history.",
+            "displayName": "clearedBefore",
+            "rid": "ri.SearchHistory.clearedBefore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "description": "When the record was created (UTC).",
+            "displayName": "createdAt",
+            "rid": "ri.SearchHistory.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "historyId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "historyId",
+            "rid": "ri.SearchHistory.historyId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "paused": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "paused",
+            "rid": "ri.SearchHistory.paused",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "retentionDays": {
+            "dataType": {
+              "type": "integer"
+            },
+            "description": "0 keeps history until cleared.",
+            "displayName": "retentionDays",
+            "rid": "ri.SearchHistory.retentionDays",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "description": "When the record last changed (UTC).",
+            "displayName": "updatedAt",
+            "rid": "ri.SearchHistory.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.SearchHistory",
+        "status": "ACTIVE",
+        "titleProperty": "historyId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "SearchHistoryEntry": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "searchQuery",
+          "cardinality": "ONE",
+          "displayName": "searchQuery",
+          "foreignKeyPropertyApiName": "queryId",
+          "linkTypeRid": "ri.SearchQuery.search-query-recorded-in-history.SearchHistoryEntry",
+          "objectTypeApiName": "SearchQuery",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "searchHistory",
+          "cardinality": "ONE",
+          "displayName": "searchHistory",
+          "foreignKeyPropertyApiName": "historyId",
+          "linkTypeRid": "ri.SearchHistory.search-history-has-entry.SearchHistoryEntry",
+          "objectTypeApiName": "SearchHistory",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "SearchHistoryEntry",
+        "datasources": [],
+        "description": "One query recorded in the search history.",
+        "displayName": "Search History Entry",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entryId",
+        "properties": {
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "description": "When the record was created (UTC).",
+            "displayName": "createdAt",
+            "rid": "ri.SearchHistoryEntry.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entryId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "entryId",
+            "rid": "ri.SearchHistoryEntry.entryId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "historyId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "historyId",
+            "rid": "ri.SearchHistoryEntry.historyId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "queryId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "queryId",
+            "rid": "ri.SearchHistoryEntry.queryId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "queryText": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "queryText",
+            "rid": "ri.SearchHistoryEntry.queryText",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resultCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "resultCount",
+            "rid": "ri.SearchHistoryEntry.resultCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "scope": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "scope",
+            "rid": "ri.SearchHistoryEntry.scope",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "searchedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "searchedAt",
+            "rid": "ri.SearchHistoryEntry.searchedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "description": "When the record last changed (UTC).",
+            "displayName": "updatedAt",
+            "rid": "ri.SearchHistoryEntry.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.SearchHistoryEntry",
+        "status": "ACTIVE",
+        "titleProperty": "queryText"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "SearchIndex": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "documents",
+          "cardinality": "MANY",
+          "displayName": "documents",
+          "linkTypeRid": "ri.SearchIndex.search-index-contains-document.Document",
+          "objectTypeApiName": "Document",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "rankingSignals",
+          "cardinality": "MANY",
+          "displayName": "rankingSignals",
+          "linkTypeRid": "ri.SearchIndex.search-index-has-ranking-signal.RankingSignal",
+          "objectTypeApiName": "RankingSignal",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "vectorStore",
+          "cardinality": "ONE",
+          "displayName": "vectorStore",
+          "foreignKeyPropertyApiName": "vectorStoreId",
+          "linkTypeRid": "ri.VectorStore.vector-store-backs-search-index.SearchIndex",
           "objectTypeApiName": "VectorStore",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "MigrationPlan",
+        "apiName": "SearchIndex",
         "datasources": [],
-        "description": "A data migration plan defined in EDN for transitioning between schema versions.",
-        "displayName": "Migration Plan",
+        "description": "A searchable index of documents (lexical, vector or hybrid).",
+        "displayName": "Index",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "entityId",
+        "primaryKey": "indexId",
         "properties": {
-          "completedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CompletedAt",
-            "rid": "ri.MigrationPlan.completedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.MigrationPlan.createdAt",
+            "description": "When the record was created (UTC).",
+            "displayName": "createdAt",
+            "rid": "ri.SearchIndex.createdAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "egressPermitted": {
+          "documentCount": {
             "dataType": {
-              "type": "boolean"
+              "type": "integer"
             },
-            "displayName": "EgressPermitted",
-            "rid": "ri.MigrationPlan.egressPermitted",
+            "displayName": "documentCount",
+            "rid": "ri.SearchIndex.documentCount",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.MigrationPlan.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "executionMode": {
+          "indexId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ExecutionMode",
-            "rid": "ri.MigrationPlan.executionMode",
+            "displayName": "indexId",
+            "rid": "ri.SearchIndex.indexId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "governanceStatus": {
+          "kind": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.MigrationPlan.governanceStatus",
+            "displayName": "kind",
+            "rid": "ri.SearchIndex.kind",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isCompleted": {
+          "lastBuiltAt": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "IsCompleted",
-            "rid": "ri.MigrationPlan.isCompleted",
+            "displayName": "lastBuiltAt",
+            "rid": "ri.SearchIndex.lastBuiltAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "migrationId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "MigrationId",
-            "rid": "ri.MigrationPlan.migrationId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sourceVersion": {
+          "name": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceVersion",
-            "rid": "ri.MigrationPlan.sourceVersion",
+            "displayName": "name",
+            "rid": "ri.SearchIndex.name",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetVersion": {
+          "state": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetVersion",
-            "rid": "ri.MigrationPlan.targetVersion",
+            "displayName": "state",
+            "rid": "ri.SearchIndex.state",
             "status": {
               "type": "active"
             },
@@ -1240,20 +3043,21 @@
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "UpdatedAt",
-            "rid": "ri.MigrationPlan.updatedAt",
+            "description": "When the record last changed (UTC).",
+            "displayName": "updatedAt",
+            "rid": "ri.SearchIndex.updatedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "validationDigest": {
+          "vectorStoreId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ValidationDigest",
-            "rid": "ri.MigrationPlan.validationDigest",
+            "displayName": "vectorStoreId",
+            "rid": "ri.SearchIndex.vectorStoreId",
             "status": {
               "type": "active"
             },
@@ -1261,210 +3065,21 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.MigrationPlan",
+        "rid": "ri.SearchIndex",
         "status": "ACTIVE",
-        "titleProperty": "entityId"
-      },
-      "sharedPropertyTypeMapping": {}
-    },
-    "PublicationRecord": {
-      "implementsInterfaces": [],
-      "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
-          "actionTypes": {},
-          "links": {},
-          "properties": {},
-          "propertiesV2": {}
-        }
-      },
-      "linkTypes": [
-        {
-          "apiName": "publishedArtifact",
-          "cardinality": "ONE",
-          "displayName": "publishedArtifact",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WasmArtifact.wasm-artifact-has-publication.PublicationRecord",
-          "objectTypeApiName": "WasmArtifact",
-          "status": "ACTIVE"
-        }
-      ],
-      "objectType": {
-        "aliases": [],
-        "apiName": "PublicationRecord",
-        "datasources": [],
-        "description": "A provenance record tracking the publication lifecycle of a WASM artifact.",
-        "displayName": "Publication Record",
-        "icon": {
-          "color": "#2D72D2",
-          "name": "cube",
-          "type": "blueprint"
-        },
-        "pluralDisplayName": "",
-        "primaryKey": "entityId",
-        "properties": {
-          "createdAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CreatedAt",
-            "rid": "ri.PublicationRecord.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.PublicationRecord.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.PublicationRecord.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "executionMode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ExecutionMode",
-            "rid": "ri.PublicationRecord.executionMode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "governanceStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.PublicationRecord.governanceStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isApproved": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsApproved",
-            "rid": "ri.PublicationRecord.isApproved",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "publicationId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "PublicationId",
-            "rid": "ri.PublicationRecord.publicationId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "publishedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "PublishedAt",
-            "rid": "ri.PublicationRecord.publishedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "publishedBy": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "PublishedBy",
-            "rid": "ri.PublicationRecord.publishedBy",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "updatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "UpdatedAt",
-            "rid": "ri.PublicationRecord.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validationDigest": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ValidationDigest",
-            "rid": "ri.PublicationRecord.validationDigest",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          }
-        },
-        "rid": "ri.PublicationRecord",
-        "status": "ACTIVE",
-        "titleProperty": "entityId"
+        "titleProperty": "name"
       },
       "sharedPropertyTypeMapping": {}
     },
     "SearchPath": {
       "implementsInterfaces": [],
-      "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
-          "actionTypes": {},
-          "links": {},
-          "properties": {},
-          "propertiesV2": {}
-        }
-      },
+      "implementsInterfaces2": {},
       "linkTypes": [
         {
-          "apiName": "producedArtifacts",
+          "apiName": "vectorStores",
           "cardinality": "MANY",
-          "displayName": "producedArtifacts",
-          "linkTypeRid": "ri.SearchPath.search-path-produces-wasm.WasmArtifact",
-          "objectTypeApiName": "WasmArtifact",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "linkedVectorStores",
-          "cardinality": "MANY",
-          "displayName": "linkedVectorStores",
-          "linkTypeRid": "ri.SearchPath.vector-store-indexed-by-search-path.VectorStore",
+          "displayName": "vectorStores",
+          "linkTypeRid": "ri.SearchPath.search-path-routes-vector-store.VectorStore",
           "objectTypeApiName": "VectorStore",
           "status": "ACTIVE"
         }
@@ -1473,7 +3088,7 @@
         "aliases": [],
         "apiName": "SearchPath",
         "datasources": [],
-        "description": "A declarative search path definition used by the aiueos search engine to resolve query routes.",
+        "description": "A declarative route the search engine uses to resolve a query to a backend.",
         "displayName": "Search Path",
         "icon": {
           "color": "#2D72D2",
@@ -1487,20 +3102,9 @@
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "CreatedAt",
+            "description": "When the record was created (UTC).",
+            "displayName": "createdAt",
             "rid": "ri.SearchPath.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.SearchPath.egressPermitted",
             "status": {
               "type": "active"
             },
@@ -1511,32 +3115,8 @@
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntityId",
+            "displayName": "entityId",
             "rid": "ri.SearchPath.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "executionMode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ExecutionMode",
-            "rid": "ri.SearchPath.executionMode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "governanceStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.SearchPath.governanceStatus",
             "status": {
               "type": "active"
             },
@@ -1547,7 +3127,7 @@
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
+            "displayName": "isActive",
             "rid": "ri.SearchPath.isActive",
             "status": {
               "type": "active"
@@ -1559,8 +3139,20 @@
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastModified",
+            "displayName": "lastModified",
             "rid": "ri.SearchPath.lastModified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pathClass": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "pathClass",
+            "rid": "ri.SearchPath.pathClass",
             "status": {
               "type": "active"
             },
@@ -1571,7 +3163,7 @@
             "dataType": {
               "type": "string"
             },
-            "displayName": "PathExpression",
+            "displayName": "pathExpression",
             "rid": "ri.SearchPath.pathExpression",
             "status": {
               "type": "active"
@@ -1583,20 +3175,9 @@
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "UpdatedAt",
+            "description": "When the record last changed (UTC).",
+            "displayName": "updatedAt",
             "rid": "ri.SearchPath.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validationDigest": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ValidationDigest",
-            "rid": "ri.SearchPath.validationDigest",
             "status": {
               "type": "active"
             },
@@ -1606,37 +3187,516 @@
         },
         "rid": "ri.SearchPath",
         "status": "ACTIVE",
-        "titleProperty": "entityId"
+        "titleProperty": "pathExpression"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "SearchQuery": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "resultPages",
+          "cardinality": "MANY",
+          "displayName": "resultPages",
+          "linkTypeRid": "ri.SearchQuery.search-query-has-result-page.ResultPage",
+          "objectTypeApiName": "ResultPage",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "historyEntries",
+          "cardinality": "MANY",
+          "displayName": "historyEntries",
+          "linkTypeRid": "ri.SearchQuery.search-query-recorded-in-history.SearchHistoryEntry",
+          "objectTypeApiName": "SearchHistoryEntry",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "SearchQuery",
+        "datasources": [],
+        "description": "One search the user ran: the text, the scope and the sources it covered.",
+        "displayName": "Query",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "queryId",
+        "properties": {
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "description": "When the record was created (UTC).",
+            "displayName": "createdAt",
+            "rid": "ri.SearchQuery.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "language": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "language",
+            "rid": "ri.SearchQuery.language",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pageSize": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "pageSize",
+            "rid": "ri.SearchQuery.pageSize",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "queryId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "queryId",
+            "rid": "ri.SearchQuery.queryId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "queryText": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "queryText",
+            "rid": "ri.SearchQuery.queryText",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resultCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "resultCount",
+            "rid": "ri.SearchQuery.resultCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "scope": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "scope",
+            "rid": "ri.SearchQuery.scope",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceKinds": {
+            "dataType": {
+              "type": "string"
+            },
+            "description": "Comma-separated SOURCE_KINDS the query searched.",
+            "displayName": "sourceKinds",
+            "rid": "ri.SearchQuery.sourceKinds",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "state": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "state",
+            "rid": "ri.SearchQuery.state",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "submittedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "submittedAt",
+            "rid": "ri.SearchQuery.submittedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "description": "When the record last changed (UTC).",
+            "displayName": "updatedAt",
+            "rid": "ri.SearchQuery.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.SearchQuery",
+        "status": "ACTIVE",
+        "titleProperty": "queryText"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "SearchResult": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "resultPage",
+          "cardinality": "ONE",
+          "displayName": "resultPage",
+          "foreignKeyPropertyApiName": "resultPageId",
+          "linkTypeRid": "ri.ResultPage.result-page-has-result.SearchResult",
+          "objectTypeApiName": "ResultPage",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "document",
+          "cardinality": "ONE",
+          "displayName": "document",
+          "foreignKeyPropertyApiName": "documentId",
+          "linkTypeRid": "ri.Document.document-appears-as-result.SearchResult",
+          "objectTypeApiName": "Document",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "SearchResult",
+        "datasources": [],
+        "description": "A document shown at a rank on a result page, with its score and snippet.",
+        "displayName": "Result",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "resultId",
+        "properties": {
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "description": "When the record was created (UTC).",
+            "displayName": "createdAt",
+            "rid": "ri.SearchResult.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "documentId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "documentId",
+            "rid": "ri.SearchResult.documentId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "queryId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "queryId",
+            "rid": "ri.SearchResult.queryId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rank": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "rank",
+            "rid": "ri.SearchResult.rank",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resultId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "resultId",
+            "rid": "ri.SearchResult.resultId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resultPageId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "resultPageId",
+            "rid": "ri.SearchResult.resultPageId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "score": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "score",
+            "rid": "ri.SearchResult.score",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "snippet": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "snippet",
+            "rid": "ri.SearchResult.snippet",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "description": "When the record last changed (UTC).",
+            "displayName": "updatedAt",
+            "rid": "ri.SearchResult.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.SearchResult",
+        "status": "ACTIVE",
+        "titleProperty": "resultId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "SearchSource": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "documents",
+          "cardinality": "MANY",
+          "displayName": "documents",
+          "linkTypeRid": "ri.SearchSource.search-source-provides-document.Document",
+          "objectTypeApiName": "Document",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "SearchSource",
+        "datasources": [],
+        "description": "A place Kensaku searches: the web, or a sibling Awai app's object type referenced by api name.",
+        "displayName": "Search Source",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "sourceId",
+        "properties": {
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "description": "When the record was created (UTC).",
+            "displayName": "createdAt",
+            "rid": "ri.SearchSource.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "displayName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "displayName",
+            "rid": "ri.SearchSource.displayName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "enabled": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "enabled",
+            "rid": "ri.SearchSource.enabled",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastSyncedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "lastSyncedAt",
+            "rid": "ri.SearchSource.lastSyncedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "sourceId",
+            "rid": "ri.SearchSource.sourceId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceKind": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "sourceKind",
+            "rid": "ri.SearchSource.sourceKind",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceObjectTypeApiName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "sourceObjectTypeApiName",
+            "rid": "ri.SearchSource.sourceObjectTypeApiName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceOntologyRid": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "sourceOntologyRid",
+            "rid": "ri.SearchSource.sourceOntologyRid",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceRepo": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "sourceRepo",
+            "rid": "ri.SearchSource.sourceRepo",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "description": "When the record last changed (UTC).",
+            "displayName": "updatedAt",
+            "rid": "ri.SearchSource.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.SearchSource",
+        "status": "ACTIVE",
+        "titleProperty": "displayName"
       },
       "sharedPropertyTypeMapping": {}
     },
     "VectorStore": {
       "implementsInterfaces": [],
-      "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
-          "actionTypes": {},
-          "links": {},
-          "properties": {},
-          "propertiesV2": {}
-        }
-      },
+      "implementsInterfaces2": {},
       "linkTypes": [
         {
-          "apiName": "indexingSearchPath",
-          "cardinality": "ONE",
-          "displayName": "indexingSearchPath",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SearchPath.vector-store-indexed-by-search-path.VectorStore",
-          "objectTypeApiName": "SearchPath",
+          "apiName": "searchIndexes",
+          "cardinality": "MANY",
+          "displayName": "searchIndexes",
+          "linkTypeRid": "ri.VectorStore.vector-store-backs-search-index.SearchIndex",
+          "objectTypeApiName": "SearchIndex",
           "status": "ACTIVE"
         },
         {
-          "apiName": "governingMigration",
+          "apiName": "searchPath",
           "cardinality": "ONE",
-          "displayName": "governingMigration",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MigrationPlan.migration-plan-affects-vector-store.VectorStore",
-          "objectTypeApiName": "MigrationPlan",
+          "displayName": "searchPath",
+          "foreignKeyPropertyApiName": "searchPathId",
+          "linkTypeRid": "ri.SearchPath.search-path-routes-vector-store.VectorStore",
+          "objectTypeApiName": "SearchPath",
           "status": "ACTIVE"
         }
       ],
@@ -1644,7 +3704,7 @@
         "aliases": [],
         "apiName": "VectorStore",
         "datasources": [],
-        "description": "A LanceDB-backed vector store instance used for semantic search indexing.",
+        "description": "A vector store (RisingWave IVF / IVF+PQ) that backs semantic indexes.",
         "displayName": "Vector Store",
         "icon": {
           "color": "#2D72D2",
@@ -1658,7 +3718,8 @@
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "CreatedAt",
+            "description": "When the record was created (UTC).",
+            "displayName": "createdAt",
             "rid": "ri.VectorStore.createdAt",
             "status": {
               "type": "active"
@@ -1670,7 +3731,7 @@
             "dataType": {
               "type": "integer"
             },
-            "displayName": "DimensionCount",
+            "displayName": "dimensionCount",
             "rid": "ri.VectorStore.dimensionCount",
             "status": {
               "type": "active"
@@ -1682,20 +3743,8 @@
             "dataType": {
               "type": "integer"
             },
-            "displayName": "DocumentCount",
+            "displayName": "documentCount",
             "rid": "ri.VectorStore.documentCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.VectorStore.egressPermitted",
             "status": {
               "type": "active"
             },
@@ -1706,32 +3755,8 @@
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntityId",
+            "displayName": "entityId",
             "rid": "ri.VectorStore.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "executionMode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ExecutionMode",
-            "rid": "ri.VectorStore.executionMode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "governanceStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.VectorStore.governanceStatus",
             "status": {
               "type": "active"
             },
@@ -1742,8 +3767,32 @@
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastIndexedAt",
+            "displayName": "lastIndexedAt",
             "rid": "ri.VectorStore.lastIndexedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "searchPathId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "searchPathId",
+            "rid": "ri.VectorStore.searchPathId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "state": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "state",
+            "rid": "ri.VectorStore.state",
             "status": {
               "type": "active"
             },
@@ -1754,7 +3803,7 @@
             "dataType": {
               "type": "string"
             },
-            "displayName": "StoreName",
+            "displayName": "storeName",
             "rid": "ri.VectorStore.storeName",
             "status": {
               "type": "active"
@@ -1766,20 +3815,9 @@
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "UpdatedAt",
+            "description": "When the record last changed (UTC).",
+            "displayName": "updatedAt",
             "rid": "ri.VectorStore.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validationDigest": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ValidationDigest",
-            "rid": "ri.VectorStore.validationDigest",
             "status": {
               "type": "active"
             },
@@ -1789,250 +3827,206 @@
         },
         "rid": "ri.VectorStore",
         "status": "ACTIVE",
-        "titleProperty": "entityId"
-      },
-      "sharedPropertyTypeMapping": {}
-    },
-    "WasmArtifact": {
-      "implementsInterfaces": [],
-      "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
-          "actionTypes": {},
-          "links": {},
-          "properties": {},
-          "propertiesV2": {}
-        }
-      },
-      "linkTypes": [
-        {
-          "apiName": "sourceSearchPath",
-          "cardinality": "ONE",
-          "displayName": "sourceSearchPath",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SearchPath.search-path-produces-wasm.WasmArtifact",
-          "objectTypeApiName": "SearchPath",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "publicationRecords",
-          "cardinality": "MANY",
-          "displayName": "publicationRecords",
-          "linkTypeRid": "ri.WasmArtifact.wasm-artifact-has-publication.PublicationRecord",
-          "objectTypeApiName": "PublicationRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "providingComponent",
-          "cardinality": "ONE",
-          "displayName": "providingComponent",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.McpComponent.mcp-component-consumes-wasm.WasmArtifact",
-          "objectTypeApiName": "McpComponent",
-          "status": "ACTIVE"
-        }
-      ],
-      "objectType": {
-        "aliases": [],
-        "apiName": "WasmArtifact",
-        "datasources": [],
-        "description": "A compiled WebAssembly binary produced from ClojureScript search path logic.",
-        "displayName": "WASM Artifact",
-        "icon": {
-          "color": "#2D72D2",
-          "name": "cube",
-          "type": "blueprint"
-        },
-        "pluralDisplayName": "",
-        "primaryKey": "entityId",
-        "properties": {
-          "artifactName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ArtifactName",
-            "rid": "ri.WasmArtifact.artifactName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "buildTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "BuildTimestamp",
-            "rid": "ri.WasmArtifact.buildTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "byteSize": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "ByteSize",
-            "rid": "ri.WasmArtifact.byteSize",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "createdAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CreatedAt",
-            "rid": "ri.WasmArtifact.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.WasmArtifact.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.WasmArtifact.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "executionMode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ExecutionMode",
-            "rid": "ri.WasmArtifact.executionMode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "governanceStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.WasmArtifact.governanceStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isPublished": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsPublished",
-            "rid": "ri.WasmArtifact.isPublished",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "updatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "UpdatedAt",
-            "rid": "ri.WasmArtifact.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validationDigest": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ValidationDigest",
-            "rid": "ri.WasmArtifact.validationDigest",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          }
-        },
-        "rid": "ri.WasmArtifact",
-        "status": "ACTIVE",
-        "titleProperty": "entityId"
+        "titleProperty": "storeName"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiAppKensaku",
-    "description": "Ontology for the network-awai app-kensaku system covering search paths, WASM artifacts, MCP components, vector databases, and publication provenance.",
-    "displayName": "App Search Ontology",
+    "description": "User ontology for Awai Kensaku (search): queries, indexed documents, indexes, ranking signals, result pages, search history, search sources across sibling Awai apps, vector stores and search paths.",
+    "displayName": "Kensaku Search Ontology",
     "rid": "ri.ontology.main.ontology.network-awai-app-kensaku-v1"
   },
-  "queryTypes": {},
-  "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
-      "dataType": {
-        "type": "boolean"
+  "queryTypes": {
+    "documentsFromSource": {
+      "apiName": "documentsFromSource",
+      "description": "Indexed documents that reference one sibling app's object type (e.g. every hozon File).",
+      "displayName": "Documents From Source",
+      "output": {
+        "subType": {
+          "objectApiName": "Document",
+          "objectTypeApiName": "Document",
+          "type": "object"
+        },
+        "type": "array"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
-      "typeClasses": []
+      "parameters": {
+        "sourceKind": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "One of the search source kinds.",
+          "required": true
+        }
+      },
+      "rid": "ri.function-registry.main.function.network-awai-app-kensaku.documentsFromSource",
+      "typeReferences": {},
+      "version": "1.0.0"
     },
-    "executionMode": {
-      "apiName": "executionMode",
-      "dataType": {
-        "type": "string"
+    "search": {
+      "apiName": "search",
+      "description": "Ranked documents for a query across the web and the enabled sibling-app sources.",
+      "displayName": "Search",
+      "output": {
+        "subType": {
+          "fields": [
+            {
+              "fieldType": {
+                "type": "string"
+              },
+              "name": "documentId"
+            },
+            {
+              "fieldType": {
+                "type": "string"
+              },
+              "name": "title"
+            },
+            {
+              "fieldType": {
+                "type": "string"
+              },
+              "name": "sourceKind"
+            },
+            {
+              "fieldType": {
+                "type": "integer"
+              },
+              "name": "rank"
+            },
+            {
+              "fieldType": {
+                "type": "double"
+              },
+              "name": "score"
+            },
+            {
+              "fieldType": {
+                "type": "union",
+                "unionTypes": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "name": "snippet"
+            },
+            {
+              "fieldType": {
+                "type": "union",
+                "unionTypes": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "name": "url"
+            }
+          ],
+          "type": "struct"
+        },
+        "type": "array"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
-      "typeClasses": []
+      "parameters": {
+        "limit": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "Maximum results (1-100).",
+          "required": false
+        },
+        "queryText": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "What the user typed.",
+          "required": true
+        },
+        "sourceKinds": {
+          "dataType": {
+            "subType": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "Limit to these source kinds (empty = all).",
+          "required": false
+        }
+      },
+      "rid": "ri.function-registry.main.function.network-awai-app-kensaku.search",
+      "typeReferences": {},
+      "version": "1.0.0"
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
-      "dataType": {
-        "type": "string"
+    "searchHistory": {
+      "apiName": "searchHistory",
+      "description": "The user's recent searches, newest first, optionally since a time.",
+      "displayName": "Search History",
+      "output": {
+        "subType": {
+          "objectApiName": "SearchHistoryEntry",
+          "objectTypeApiName": "SearchHistoryEntry",
+          "type": "object"
+        },
+        "type": "array"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
-      "typeClasses": []
+      "parameters": {
+        "limit": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "Maximum entries (1-500).",
+          "required": false
+        },
+        "since": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "Only entries searched at or after this time.",
+          "required": false
+        }
+      },
+      "rid": "ri.function-registry.main.function.network-awai-app-kensaku.searchHistory",
+      "typeReferences": {},
+      "version": "1.0.0"
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
-      "dataType": {
-        "type": "string"
+    "suggestions": {
+      "apiName": "suggestions",
+      "description": "Completions for a prefix from the user's history and indexed titles.",
+      "displayName": "Suggestions",
+      "output": {
+        "subType": {
+          "type": "string"
+        },
+        "type": "array"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
-      "typeClasses": []
+      "parameters": {
+        "limit": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "Maximum suggestions (1-20).",
+          "required": false
+        },
+        "prefix": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "Text typed so far.",
+          "required": true
+        }
+      },
+      "rid": "ri.function-registry.main.function.network-awai-app-kensaku.suggestions",
+      "typeReferences": {},
+      "version": "1.0.0"
     }
   },
+  "sharedPropertyTypes": {},
   "valueTypes": {}
 }
