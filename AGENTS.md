@@ -52,3 +52,13 @@
 - Repository-management types (WasmArtifact, McpComponent, PublicationRecord, MigrationPlan) live in `osdk/repo-meta.spec.mts` under the `repometa.` namespace (`osdk/repo-meta/ontology.json`).
 - Functions (query types) live in `osdk/functions.mts`; the generated SDK carries them as `$Queries`.
 - After editing a spec run `pnpm --dir osdk run generate-sdk`; CI runs `pnpm --dir osdk run check`.
+
+## App UI (Tauri v3 Android, `network.awai.kensaku`)
+
+- Screens live in `src/screens/` (検索 / 履歴 / 検索する場所 / 設定). They read and write only through the generated SDK (`@kensaku/osdk` → `osdk/sdk`) with `@osdk/react` hooks (`useOsdkObjects`, `useOsdkObject`, `useOsdkFunction`, `useOsdkAction`). No `fetch`, no second data model, no copied types.
+- `src/osdk/localEngine.ts` is the on-device adapter: it answers the Foundry v2 REST subset the client calls, in-process, from `osdk/runtime.mts` + `osdk/ontology-metadata.json`, and persists to `localStorage` (`network.awai.kensaku:ontology`). Unknown routes return 404; there is no network backend.
+- Every action goes VALIDATE_ONLY → VALIDATE_AND_EXECUTE (`src/ui/useRunAction.ts`). Actions whose KOTOBA-164 consent scope is explicit (web search) show the consent dialog first; refusing sends nothing.
+- Results open the source app through the Awai Shell / Android explicit intent (`src/osdk/shell.ts`, `AwaiShellPlugin.kt`, `awai://<app>/<Type>/<pk>`); other apps are never embedded.
+- Egress is off (Green-Cross): the manifest has no INTERNET permission.
+- Tests: `pnpm test` (component tests per screen against the engine with synthetic data, plus `test/reachability.test.ts`, which fails if any action or Function is not used by the UI). `pnpm --dir osdk run check` stays the ontology gate. CI runs on the Awai-side runner (gad).
+- APK: `pnpm build && pnpm tauri android build --apk --debug --target x86_64` (debug signer only, no release signing).

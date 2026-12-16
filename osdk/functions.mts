@@ -103,6 +103,17 @@ const tokenize = (text: string) =>
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);
 
+// Japanese and Chinese are written without spaces, so a CJK term is counted as
+// a substring; other terms must match a whole token.
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+function termCount(tokens: readonly string[], text: string, term: string): number {
+  if (!CJK.test(term)) return tokens.filter((x) => x === term).length;
+  const hay = text.toLowerCase().normalize("NFKC");
+  let n = 0;
+  for (let i = hay.indexOf(term); i !== -1; i = hay.indexOf(term, i + term.length)) n++;
+  return n;
+}
+
 const clamp = (n: number | undefined, lo: number, hi: number, dflt: number) =>
   typeof n === "number" && Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.trunc(n))) : dflt;
 
@@ -129,11 +140,13 @@ export function search(
     if (d.state !== "indexed") continue;
     if (!enabledSources.has(d.sourceId)) continue;
     if (kinds.size > 0 && !kinds.has(String(d.sourceKind))) continue;
-    const titleTokens = tokenize(String(d.title ?? ""));
-    const bodyTokens = tokenize(String(d.snippet ?? ""));
+    const titleText = String(d.title ?? "");
+    const bodyText = String(d.snippet ?? "");
+    const titleTokens = tokenize(titleText);
+    const bodyTokens = tokenize(bodyText);
     let lexical = 0;
     for (const t of terms) {
-      lexical += titleTokens.filter((x) => x === t).length * 2 + bodyTokens.filter((x) => x === t).length;
+      lexical += termCount(titleTokens, titleText, t) * 2 + termCount(bodyTokens, bodyText, t);
     }
     if (lexical === 0) continue;
     const w = signalWeights(reader, d.indexId);

@@ -26,6 +26,18 @@ describe("Functions", () => {
     assert.equal(search(r, { queryText: "ontology", limit: 1, now: FIXED_NOW }).length, 1);
   });
 
+  it("search matches Japanese words inside unspaced text", () => {
+    const r = seeded();
+    assert.equal(
+      r.run("index-document", { documentId: "doc-ja-1", indexId: "idx-main", sourceId: "src-web", sourceKind: "web", title: "来週の打ち合わせの日程", url: "https://example.org/ja-1", snippet: "打ち合わせは火曜です。" }).ok,
+      true,
+    );
+    const hits = search(r, { queryText: "打ち合わせ", now: FIXED_NOW });
+    assert.deepEqual(hits.map((h) => h.documentId), ["doc-ja-1"]);
+    assert.equal(hits[0]!.score >= 3, true);
+    assert.deepEqual(search(r, { queryText: "水曜", now: FIXED_NOW }), []);
+  });
+
   it("search skips disabled sources and non-indexed documents", () => {
     const r = seeded();
     assert.equal(r.run("update-search-source", { sourceId: "src-mail", enabled: false }).ok, true);

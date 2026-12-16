@@ -2,7 +2,7 @@
 // Every action goes VALIDATE_ONLY -> VALIDATE_AND_EXECUTE, bound by a digest,
 // with type / enum / length / range / domain validation, the KOTOBA-164 consent
 // gate, Green-Cross (ADR-2608130100) and Credential Cards (ADR-0093) fail-closed.
-import { createHash } from "node:crypto";
+import { sha256Hex } from "./sha256.mts";
 import { checkConsent, type ConsentGrant, type ConsentScope } from "./consent.mts";
 import { CREDENTIAL_CARDS_ADR, GREEN_CROSS_ADR, type ExecutionMode } from "./constants.mts";
 import type { ActionContext, ActionSpec, ObjectSpec, OntologySpec, PropSpec } from "./oac-spec.mts";
@@ -91,7 +91,7 @@ export function canonicalJson(value: unknown): string {
 }
 
 export function computeValidationDigest(actionApiName: string, params: Readonly<Row>): string {
-  return createHash("sha256").update(canonicalJson({ actionApiName, params })).digest("hex");
+  return sha256Hex(canonicalJson({ actionApiName, params }));
 }
 
 export function assertGreenCrossSafe(params: Readonly<Row>): void {
@@ -255,7 +255,27 @@ export function createOntologyRuntime(spec: OntologySpec, options: RuntimeOption
     return execute(actionApiName, params, { ...opts, validationDigest: dry.validationDigest });
   }
 
-  return { spec, validateOnly, execute, run, get, list, getReceipts: () => [...receipts] };
+  /** Plain copy of every stored row, keyed by object type (for on-device persistence). */
+  function snapshot(): Record<string, Row[]> {
+    return Object.fromEntries([...stores].map(([type, rows]) => [type, [...rows.values()].map((r) => ({ ...r }))]));
+  }
+
+  /** Replaces the stores with a snapshot; unknown types or rows without a primary key fail closed. */
+  function restore(data: Readonly<Record<string, readonly Row[]>>): void {
+    const next = new Map<string, Map<string, Row>>(spec.objects.map((o) => [o.apiName, new Map()]));
+    for (const [type, rows] of Object.entries(data)) {
+      const o = objectSpecs.get(type);
+      if (!o || !Array.isArray(rows)) throw new Error(`Snapshot holds unknown objectType ${type}`);
+      for (const row of rows) {
+        const pk = row?.[o.primaryKey];
+        if (typeof pk !== "string" || !pk) throw new Error(`Snapshot row of ${type} has no primary key`);
+        next.get(type)!.set(pk, { ...row });
+      }
+    }
+    for (const [type, rows] of next) stores.set(type, rows);
+  }
+
+  return { spec, validateOnly, execute, run, get, list, snapshot, restore, getReceipts: () => [...receipts] };
 }
 
 export type OntologyRuntime = ReturnType<typeof createOntologyRuntime>;

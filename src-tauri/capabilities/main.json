@@ -1,0 +1,1 @@
+{"identifier": "kensaku-local", "description": "Open allow-listed sibling Awai apps and read the opening intent only; no external network, filesystem, installer or shell permissions.", "windows": ["main"], "permissions": ["allow-awai-host-info", "allow-awai-open-app", "allow-awai-launch-target"]}

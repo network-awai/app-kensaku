@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- No INTERNET permission: the app talks only to its on-device ontology runtime (Green-Cross, egress off). -->
+    <!-- Sibling Awai apps this app may open with an explicit intent (Android 11+ package visibility). -->
+    <queries>
+        <package android:name="network.awai.renrakusaki" />
+        <package android:name="network.awai.hozon" />
+        <package android:name="network.awai.otegami" />
+        <package android:name="network.awai.memo" />
+        <package android:name="network.awai.burauza" />
+    </queries>
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.kensaku"
+        android:usesCleartextTraffic="${usesCleartextTraffic}">
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+            android:launchMode="singleTask"
+            android:label="@string/main_activity_title"
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <!-- Opened by sibling Awai apps: awai://kensaku/<ObjectType>[/<primaryKey>] -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="awai" android:host="kensaku" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
