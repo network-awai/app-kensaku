@@ -40,7 +40,12 @@ function allowedValuesFor(prop: PropSpec) {
   return undefined;
 }
 
-export function buildOntology(spec: OntologySpec) {
+export interface BuildOptions {
+  /** Adjust each object definition before defineObject (e.g. add implementsInterfaces or sharedPropertyType). */
+  readonly decorateObject?: (apiName: string, def: Record<string, unknown>) => Record<string, unknown>;
+}
+
+export function buildOntology(spec: OntologySpec, options: BuildOptions = {}) {
   const objects = new Map<string, MakerObject | ObjectType>();
 
   for (const ext of spec.externals) {
@@ -62,18 +67,17 @@ export function buildOntology(spec: OntologySpec) {
     for (const [name, p] of Object.entries(o.properties)) {
       properties[name] = { type: p.kind, displayName: name, ...(p.description ? { description: p.description } : {}) };
     }
-    objects.set(
-      o.apiName,
-      defineObject({
-        apiName: o.apiName,
-        displayName: o.displayName,
-        pluralDisplayName: o.pluralDisplayName,
-        description: o.description,
-        primaryKeyPropertyApiName: o.primaryKey,
-        titlePropertyApiName: o.title,
-        properties,
-      } as Parameters<typeof defineObject>[0]),
-    );
+    const def: Record<string, unknown> = {
+      apiName: o.apiName,
+      displayName: o.displayName,
+      pluralDisplayName: o.pluralDisplayName,
+      description: o.description,
+      primaryKeyPropertyApiName: o.primaryKey,
+      titlePropertyApiName: o.title,
+      properties,
+    };
+    const decorated = options.decorateObject ? options.decorateObject(o.apiName, def) : def;
+    objects.set(o.apiName, defineObject(decorated as unknown as Parameters<typeof defineObject>[0]));
   }
 
   const must = (apiName: string) => {
