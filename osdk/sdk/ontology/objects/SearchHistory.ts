@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SearchHistoryEntry } from './SearchHistoryEntry.js';
+import type { SearchQuery } from './SearchQuery.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,45 +16,111 @@ import type {
 } from '@osdk/client';
 
 export namespace SearchHistory {
-  export type PropertyKeys = 'clearedBefore' | 'createdAt' | 'historyId' | 'paused' | 'retentionDays' | 'updatedAt';
+  export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'createdAt'
+    | 'egressPermitted'
+    | 'entryCount'
+    | 'executionMode'
+    | 'governanceStatus'
+    | 'historyId'
+    | 'isPinned'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sessionLabel'
+    | 'startedAt'
+    | 'updatedAt'
+    | 'validationDigest';
 
   export interface Links {
-    readonly entries: SearchHistoryEntry.ObjectSet;
+    readonly sessionQueries: SearchQuery.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   description: Entries searched before this time were deleted by clear-history.
+     *   display name: 'CanonicalTargetId'
      */
-    readonly clearedBefore: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   description: When the record was created (UTC).
+     *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
+     *
+     *   display name: 'EgressPermitted'
+     */
+    readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntryCount'
+     */
+    readonly entryCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExecutionMode'
+     */
+    readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GovernanceStatus'
+     */
+    readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'HistoryId'
      */
     readonly historyId: $PropType['string'];
     /**
      *   property status: active
+     *
+     *   display name: 'IsPinned'
      */
-    readonly paused: $PropType['boolean'] | undefined;
+    readonly isPinned: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   description: 0 keeps history until cleared.
+     *   display name: 'OntologyVerificationState'
      */
-    readonly retentionDays: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   description: When the record last changed (UTC).
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SessionLabel'
+     */
+    readonly sessionLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StartedAt'
+     */
+    readonly startedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -85,7 +151,7 @@ export interface SearchHistory extends $ObjectTypeDefinition {
     strictProps: SearchHistory.StrictProps;
     requiredProps: 'historyId';
     apiName: 'SearchHistory';
-    description: "The user's search history settings: paused or not, retention and the last clear.";
+    description: 'A persistent record of search sessions and their associated history entries.';
     displayName: 'Search History';
     icon: {
       type: 'blueprint';
@@ -93,10 +159,14 @@ export interface SearchHistory extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
-      entries: $ObjectMetadata.Link<SearchHistoryEntry, true>;
+      sessionQueries: $ObjectMetadata.Link<SearchQuery, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'historyId';
@@ -105,35 +175,87 @@ export interface SearchHistory extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   description: Entries searched before this time were deleted by clear-history.
+       *   display name: 'CanonicalTargetId'
        */
-      clearedBefore: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   description: When the record was created (UTC).
+       *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
+       *
+       *   display name: 'EgressPermitted'
+       */
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntryCount'
+       */
+      entryCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExecutionMode'
+       */
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GovernanceStatus'
+       */
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'HistoryId'
        */
       historyId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
+       *
+       *   display name: 'IsPinned'
        */
-      paused: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPinned: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   description: 0 keeps history until cleared.
+       *   display name: 'OntologyVerificationState'
        */
-      retentionDays: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   description: When the record last changed (UTC).
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SessionLabel'
+       */
+      sessionLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StartedAt'
+       */
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.SearchHistory';
     status: 'ACTIVE';

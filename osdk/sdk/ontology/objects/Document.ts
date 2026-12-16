@@ -1,13 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { SearchQuery } from './SearchQuery.js';
 import type { SearchIndex } from './SearchIndex.js';
-import type { SearchResult } from './SearchResult.js';
-import type { SearchSource } from './SearchSource.js';
-import type { Message } from './Message.js';
-import type { File } from './File.js';
-import type { Note } from './Note.js';
-import type { Person } from './Person.js';
+import type { RankingSignal } from './RankingSignal.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -23,136 +19,147 @@ import type {
 
 export namespace Document {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'contentHash'
-    | 'contentUpdatedAt'
     | 'createdAt'
     | 'documentId'
+    | 'egressPermitted'
+    | 'executionMode'
+    | 'governanceStatus'
     | 'indexedAt'
     | 'indexId'
-    | 'language'
-    | 'mimeType'
-    | 'snippet'
-    | 'sourceFileId'
-    | 'sourceId'
-    | 'sourceKind'
-    | 'sourceMessageId'
-    | 'sourceNoteId'
-    | 'sourceObjectPrimaryKey'
-    | 'sourcePersonId'
-    | 'state'
+    | 'isIndexed'
+    | 'ontologyVerificationState'
+    | 'queryId'
+    | 'repositoryAnchorId'
+    | 'signalId'
+    | 'sourceUri'
     | 'title'
     | 'updatedAt'
-    | 'url';
+    | 'validationDigest'
+    | 'wordCount';
 
   export interface Links {
-    readonly results: SearchResult.ObjectSet;
-    readonly searchIndex: $SingleLinkAccessor<SearchIndex>;
-    readonly searchSource: $SingleLinkAccessor<SearchSource>;
-    readonly sourceFile: $SingleLinkAccessor<File>;
-    readonly sourceMessage: $SingleLinkAccessor<Message>;
-    readonly sourceNote: $SingleLinkAccessor<Note>;
-    readonly sourcePerson: $SingleLinkAccessor<Person>;
+    readonly containingIndex: $SingleLinkAccessor<SearchIndex>;
+    readonly rankingSignals: $SingleLinkAccessor<RankingSignal>;
+    readonly returningQueries: $SingleLinkAccessor<SearchQuery>;
   }
 
   export interface Props {
     /**
      *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContentHash'
      */
     readonly contentHash: $PropType['string'] | undefined;
     /**
      *   property status: active
-     */
-    readonly contentUpdatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
      *
-     *   description: When the record was created (UTC).
+     *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
+     *
+     *   display name: 'DocumentId'
      */
     readonly documentId: $PropType['string'];
     /**
      *   property status: active
+     *
+     *   display name: 'EgressPermitted'
+     */
+    readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExecutionMode'
+     */
+    readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GovernanceStatus'
+     */
+    readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IndexedAt'
      */
     readonly indexedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   description: Index the document belongs to.
+     *   display name: 'IndexId'
      */
     readonly indexId: $PropType['string'] | undefined;
     /**
      *   property status: active
+     *
+     *   display name: 'IsIndexed'
      */
-    readonly language: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     */
-    readonly mimeType: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     */
-    readonly snippet: $PropType['string'] | undefined;
+    readonly isIndexed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   description: hozon File primary key when sourceKind=hozonFile.
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceFileId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   description: Search source the document came from.
+     *   display name: 'QueryId'
      */
-    readonly sourceId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     */
-    readonly sourceKind: $PropType['string'] | undefined;
+    readonly queryId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   description: otegami Message primary key when sourceKind=otegamiMessage.
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceMessageId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   description: memo Note primary key when sourceKind=memoNote.
+     *   display name: 'SignalId'
      */
-    readonly sourceNoteId: $PropType['string'] | undefined;
+    readonly signalId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   description: Primary key of the referenced object in the source app.
+     *   display name: 'SourceUri'
      */
-    readonly sourceObjectPrimaryKey: $PropType['string'] | undefined;
+    readonly sourceUri: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   description: renrakusaki Person primary key when sourceKind=renrakusakiPerson.
-     */
-    readonly sourcePersonId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     */
-    readonly state: $PropType['string'] | undefined;
-    /**
-     *   property status: active
+     *   display name: 'Title'
      */
     readonly title: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   description: When the record last changed (UTC).
+     *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
+     *
+     *   display name: 'ValidationDigest'
      */
-    readonly url: $PropType['string'] | undefined;
+    readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WordCount'
+     */
+    readonly wordCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -183,7 +190,7 @@ export interface Document extends $ObjectTypeDefinition {
     strictProps: Document.StrictProps;
     requiredProps: 'documentId';
     apiName: 'Document';
-    description: 'An indexed item: a web page or an object from a sibling Awai app referenced through its source.';
+    description: 'An indexed document or artifact available for retrieval through the search system.';
     displayName: 'Document';
     icon: {
       type: 'blueprint';
@@ -191,16 +198,16 @@ export interface Document extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
-      results: $ObjectMetadata.Link<SearchResult, true>;
-      searchIndex: $ObjectMetadata.Link<SearchIndex, false>;
-      searchSource: $ObjectMetadata.Link<SearchSource, false>;
-      sourceFile: $ObjectMetadata.Link<File, false>;
-      sourceMessage: $ObjectMetadata.Link<Message, false>;
-      sourceNote: $ObjectMetadata.Link<Note, false>;
-      sourcePerson: $ObjectMetadata.Link<Person, false>;
+      containingIndex: $ObjectMetadata.Link<SearchIndex, false>;
+      rankingSignals: $ObjectMetadata.Link<RankingSignal, false>;
+      returningQueries: $ObjectMetadata.Link<SearchQuery, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'documentId';
@@ -208,106 +215,122 @@ export interface Document extends $ObjectTypeDefinition {
     properties: {
       /**
        *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContentHash'
        */
       contentHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
-       */
-      contentUpdatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
        *
-       *   description: When the record was created (UTC).
+       *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
+       *
+       *   display name: 'DocumentId'
        */
       documentId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
+       *
+       *   display name: 'EgressPermitted'
+       */
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExecutionMode'
+       */
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GovernanceStatus'
+       */
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IndexedAt'
        */
       indexedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   description: Index the document belongs to.
+       *   display name: 'IndexId'
        */
       indexId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
+       *
+       *   display name: 'IsIndexed'
        */
-      language: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       */
-      mimeType: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       */
-      snippet: $PropertyDef<'string', 'nullable', 'single'>;
+      isIndexed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   description: hozon File primary key when sourceKind=hozonFile.
+       *   display name: 'OntologyVerificationState'
        */
-      sourceFileId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   description: Search source the document came from.
+       *   display name: 'QueryId'
        */
-      sourceId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       */
-      sourceKind: $PropertyDef<'string', 'nullable', 'single'>;
+      queryId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   description: otegami Message primary key when sourceKind=otegamiMessage.
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceMessageId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   description: memo Note primary key when sourceKind=memoNote.
+       *   display name: 'SignalId'
        */
-      sourceNoteId: $PropertyDef<'string', 'nullable', 'single'>;
+      signalId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   description: Primary key of the referenced object in the source app.
+       *   display name: 'SourceUri'
        */
-      sourceObjectPrimaryKey: $PropertyDef<'string', 'nullable', 'single'>;
+      sourceUri: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   description: renrakusaki Person primary key when sourceKind=renrakusakiPerson.
-       */
-      sourcePersonId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       */
-      state: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
+       *   display name: 'Title'
        */
       title: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   description: When the record last changed (UTC).
+       *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
+       *
+       *   display name: 'ValidationDigest'
        */
-      url: $PropertyDef<'string', 'nullable', 'single'>;
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WordCount'
+       */
+      wordCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.Document';
     status: 'ACTIVE';
-    titleProperty: 'title';
+    titleProperty: 'documentId';
     type: 'object';
     visibility: undefined;
   };

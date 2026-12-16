@@ -1,8 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ResultPage } from './ResultPage.js';
-import type { SearchHistoryEntry } from './SearchHistoryEntry.js';
+import type { Document } from './Document.js';
+import type { SearchHistory } from './SearchHistory.js';
+import type { SearchPath } from './SearchPath.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,74 +21,135 @@ import type {
 
 export namespace SearchQuery {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'language'
-    | 'pageSize'
+    | 'egressPermitted'
+    | 'executionMode'
+    | 'executionTimeMs'
+    | 'filterExpression'
+    | 'governanceStatus'
+    | 'historyId'
+    | 'isCached'
+    | 'ontologyVerificationState'
+    | 'pathId'
     | 'queryId'
     | 'queryText'
+    | 'repositoryAnchorId'
     | 'resultCount'
-    | 'scope'
-    | 'sourceKinds'
-    | 'state'
-    | 'submittedAt'
-    | 'updatedAt';
+    | 'updatedAt'
+    | 'validationDigest';
 
   export interface Links {
-    readonly historyEntries: SearchHistoryEntry.ObjectSet;
-    readonly resultPages: ResultPage.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly containingHistory: $SingleLinkAccessor<SearchHistory>;
+    readonly definingPath: $SingleLinkAccessor<SearchPath>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly resultDocuments: Document.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   description: When the record was created (UTC).
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
+     *
+     *   display name: 'EgressPermitted'
      */
-    readonly language: $PropType['string'] | undefined;
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
+     *
+     *   display name: 'ExecutionMode'
      */
-    readonly pageSize: $PropType['integer'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
+     *
+     *   display name: 'ExecutionTimeMs'
+     */
+    readonly executionTimeMs: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FilterExpression'
+     */
+    readonly filterExpression: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GovernanceStatus'
+     */
+    readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'HistoryId'
+     */
+    readonly historyId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsCached'
+     */
+    readonly isCached: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PathId'
+     */
+    readonly pathId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'QueryId'
      */
     readonly queryId: $PropType['string'];
     /**
      *   property status: active
+     *
+     *   display name: 'QueryText'
      */
     readonly queryText: $PropType['string'] | undefined;
     /**
      *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResultCount'
      */
     readonly resultCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
-     */
-    readonly scope: $PropType['string'] | undefined;
-    /**
-     *   property status: active
      *
-     *   description: Comma-separated SOURCE_KINDS the query searched.
-     */
-    readonly sourceKinds: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     */
-    readonly state: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     */
-    readonly submittedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   description: When the record last changed (UTC).
+     *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -116,19 +180,26 @@ export interface SearchQuery extends $ObjectTypeDefinition {
     strictProps: SearchQuery.StrictProps;
     requiredProps: 'queryId';
     apiName: 'SearchQuery';
-    description: 'One search the user ran: the text, the scope and the sources it covered.';
-    displayName: 'Query';
+    description: 'A user-initiated search query with its text, filters, and execution metadata.';
+    displayName: 'Search Query';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
-      historyEntries: $ObjectMetadata.Link<SearchHistoryEntry, true>;
-      resultPages: $ObjectMetadata.Link<ResultPage, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      containingHistory: $ObjectMetadata.Link<SearchHistory, false>;
+      definingPath: $ObjectMetadata.Link<SearchPath, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      resultDocuments: $ObjectMetadata.Link<Document, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'queryId';
@@ -137,57 +208,109 @@ export interface SearchQuery extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   description: When the record was created (UTC).
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
+       *
+       *   display name: 'EgressPermitted'
        */
-      language: $PropertyDef<'string', 'nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
+       *
+       *   display name: 'ExecutionMode'
        */
-      pageSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
+       *
+       *   display name: 'ExecutionTimeMs'
+       */
+      executionTimeMs: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FilterExpression'
+       */
+      filterExpression: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GovernanceStatus'
+       */
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'HistoryId'
+       */
+      historyId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsCached'
+       */
+      isCached: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PathId'
+       */
+      pathId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'QueryId'
        */
       queryId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
+       *
+       *   display name: 'QueryText'
        */
       queryText: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResultCount'
        */
       resultCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
-       */
-      scope: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
        *
-       *   description: Comma-separated SOURCE_KINDS the query searched.
-       */
-      sourceKinds: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       */
-      state: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       */
-      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   description: When the record last changed (UTC).
+       *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.SearchQuery';
     status: 'ACTIVE';
-    titleProperty: 'queryText';
+    titleProperty: 'queryId';
     type: 'object';
     visibility: undefined;
   };
