@@ -1,11 +1,11 @@
-export const REPO_FULL_NAME = "network-awai/app-search" as const;
-export const ONTOLOGY_RID = "ri.ontology.main.ontology.network-awai-app-search-v1" as const;
+export const REPO_FULL_NAME = "network-awai/app-kensaku" as const;
+export const ONTOLOGY_RID = "ri.ontology.main.ontology.network-awai-app-kensaku-v1" as const;
 export const ONTOLOGY_NAMESPACE = "network.awai.networkawaiappsearch" as const;
-export const ONTOLOGY_API_NAME = "networkAwaiAppSearch" as const;
+export const ONTOLOGY_API_NAME = "networkAwaiAppKensaku" as const;
 export const ONTOLOGY_DISPLAY_NAME = "App Search Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for the network-awai app-search system covering search paths, WASM artifacts, MCP components, vector databases, and publication provenance." as const;
+export const ONTOLOGY_SUMMARY = "Ontology for the network-awai app-kensaku system covering search paths, WASM artifacts, MCP components, vector databases, and publication provenance." as const;
 export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/network-awai-app-search-osdk/1" as const;
+export const SDK_PACKAGE_NAME = "@itonami/network-awai-app-kensaku-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;

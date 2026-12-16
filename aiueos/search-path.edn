@@ -1,4 +1,4 @@
-;; app-search — itonami（dapp）の aiueos アプリ記述子（notes.edn 形）。
+;; app-kensaku — itonami（dapp）の aiueos アプリ記述子（notes.edn 形）。
 ;; 判定コアは aiueos/search_path.cljk（検索経路の admissibility）。
 ;; 正本は AGENTS.md「Backend Direction」の運用ルール（Runbook = SSoT）。
 ;; pure（:effects #{}）。
