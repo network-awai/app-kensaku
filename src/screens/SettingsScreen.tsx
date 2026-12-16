@@ -1,6 +1,6 @@
 // 設定: how search works on this device — indexes, ranking, vector stores,
 // search paths and the indexed documents — plus a synthetic sample loader.
-import { useOsdkClient, useOsdkObjects } from "@osdk/react";
+import { useObservableClient, useOsdkClient, useOsdkObjects } from "@osdk/react";
 import { useState, type ReactNode } from "react";
 import {
   Document,
@@ -59,6 +59,7 @@ function useReport() {
 
 export function SettingsScreen() {
   const client = useOsdkClient();
+  const observable = useObservableClient();
   const { setStatus } = useAwai();
   const [busy, setBusy] = useState(false);
   return (
@@ -81,6 +82,8 @@ export function SettingsScreen() {
           onClick={async () => {
             setBusy(true);
             const n = await loadSample(client);
+          // The sample is written with the plain client; refresh what the screens show.
+          await observable.invalidateAll();
             setBusy(false);
             setStatus(n > 0 ? `サンプルを${n}件入れました。` : "サンプルはもう入っています。");
           }}

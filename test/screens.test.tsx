@@ -204,3 +204,15 @@ describe("設定 screen", () => {
     expect(await screen.findByText("「旅行」の結果")).toBeInTheDocument();
   });
 });
+
+describe("handed over while running", () => {
+  it("searches the words another app sends when the app comes back to the front", async () => {
+    const { pending } = await renderApp();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("link", { name: "履歴" }));
+    pending.push({ objectType: "SearchQuery", text: "打ち合わせ" });
+    fireEvent(window, new Event("focus"));
+    const results = await screen.findByRole("list", { name: "検索結果" });
+    expect(await within(results).findByRole("button", { name: /打ち合わせ資料\.pdf（ファイル）を開く/ })).toBeInTheDocument();
+  });
+});

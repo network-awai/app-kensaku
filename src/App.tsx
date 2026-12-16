@@ -8,6 +8,7 @@ import { SearchScreen, type SearchRequest } from "./screens/SearchScreen.js";
 import { SettingsScreen } from "./screens/SettingsScreen.js";
 import { SourcesScreen } from "./screens/SourcesScreen.js";
 import { AwaiProvider, useAwai } from "./ui/AwaiContext.js";
+import { useLaunchTargets } from "./ui/useLaunchTargets.js";
 
 export type Tab = "search" | "history" | "sources" | "settings";
 
@@ -39,6 +40,11 @@ function Workspace({ initialQuery }: { initialQuery?: string }) {
   const { status, engine } = useAwai();
   const [tab, setTab] = useState<Tab>("search");
   const [request, setRequest] = useState<SearchRequest | undefined>(initialQuery ? { text: initialQuery, nonce: 1 } : undefined);
+  useLaunchTargets((t) => {
+    if (!t.text) return;
+    setTab("search");
+    setRequest({ text: t.text, nonce: Date.now() });
+  });
   useEffect(() => {
     document.title = `検索 — ${TABS.find(([t]) => t === tab)?.[1] ?? ""}`;
   }, [tab]);

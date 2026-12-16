@@ -3,7 +3,7 @@
 import { render } from "@testing-library/react";
 import { App } from "../src/App.js";
 import { createKensakuEngine, loadSample, setUpFirstStart } from "../src/osdk/kensaku.js";
-import type { OpenTarget, ShellHost } from "../src/osdk/shell.js";
+import type { LaunchTarget, OpenTarget, ShellHost } from "../src/osdk/shell.js";
 
 export function memoryStore() {
   const m = new Map<string, string>();
@@ -12,15 +12,16 @@ export function memoryStore() {
 
 export function fakeShell() {
   const opened: OpenTarget[] = [];
+  const pending: LaunchTarget[] = [];
   const shell: ShellHost = {
     native: true,
     openApp: async (t) => {
       opened.push(t);
       return "opened";
     },
-    launchTarget: async () => null,
+    launchTarget: async () => pending.shift() ?? null,
   };
-  return { shell, opened };
+  return { shell, opened, pending };
 }
 
 export async function setUp({ sample = true } = {}) {
@@ -34,7 +35,7 @@ export async function setUp({ sample = true } = {}) {
 
 export async function renderApp(opts: { sample?: boolean; initialQuery?: string } = {}) {
   const ctx = await setUp(opts);
-  const { shell, opened } = fakeShell();
+  const { shell, opened, pending } = fakeShell();
   const view = render(<App client={ctx.client} engine={ctx.engine} shell={shell} initialQuery={opts.initialQuery} />);
-  return { ...ctx, view, opened };
+  return { ...ctx, view, opened, pending };
 }
