@@ -1,0 +1,36 @@
+; Markdown Documentation OaC Manifest for network-awai/app-kensaku
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.kensakusearchontology.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/app-kensaku")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 4)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 5768)
+    (:md/sha256 "c4c9fb145eb27b949be0a89518537e2ae2c5cf5c741066bc44f2eafba7e46ed6"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "appview/README.md")
+    (:md/role :readme)
+    (:md/bytes 705)
+    (:md/sha256 "5e676493b514254b1b7864e100cc92df82fefb18f8ef3fc71e24e76272363b18"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "appview/search-mcp-component/README.md")
+    (:md/role :readme)
+    (:md/bytes 786)
+    (:md/sha256 "7d3058c82895e01661a6b8fff18c90719c071c9071a14f21646b9599386a3228"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/search-path-aiueos-dapp.md")
+    (:md/role :doc)
+    (:md/bytes 2307)
+    (:md/sha256 "69ecf2514617ce951a2d80218c1b1af3f1ab80cbda4dec1320a2f14822dd90f7"))
+
+)

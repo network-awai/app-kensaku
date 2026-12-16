@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { VectorStore } from './VectorStore.js';
+import type { SearchQuery } from './SearchQuery.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,45 +17,117 @@ import type {
 
 export namespace SearchPath {
   export type PropertyKeys =
-    'createdAt' | 'entityId' | 'isActive' | 'lastModified' | 'pathClass' | 'pathExpression' | 'updatedAt';
+    | 'canonicalTargetId'
+    | 'compiledAt'
+    | 'createdAt'
+    | 'egressPermitted'
+    | 'executionMode'
+    | 'governanceStatus'
+    | 'hopCount'
+    | 'isWasmBacked'
+    | 'ontologyVerificationState'
+    | 'pathExpression'
+    | 'pathId'
+    | 'pathName'
+    | 'repositoryAnchorId'
+    | 'updatedAt'
+    | 'validationDigest';
 
   export interface Links {
-    readonly vectorStores: VectorStore.ObjectSet;
+    readonly executingQueries: SearchQuery.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   description: When the record was created (UTC).
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompiledAt'
+     */
+    readonly compiledAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
+     *
+     *   display name: 'EgressPermitted'
      */
-    readonly entityId: $PropType['string'];
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
+     *
+     *   display name: 'ExecutionMode'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
+     *
+     *   display name: 'GovernanceStatus'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
+     *
+     *   display name: 'HopCount'
      */
-    readonly pathClass: $PropType['string'] | undefined;
+    readonly hopCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
+     *
+     *   display name: 'IsWasmBacked'
+     */
+    readonly isWasmBacked: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PathExpression'
      */
     readonly pathExpression: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   description: When the record last changed (UTC).
+     *   display name: 'PathId'
+     */
+    readonly pathId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'PathName'
+     */
+    readonly pathName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -77,16 +149,16 @@ export interface SearchPath extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SearchPath';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'pathId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SearchPath.ObjectSet;
     props: SearchPath.Props;
     linksType: SearchPath.Links;
     strictProps: SearchPath.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'pathId';
     apiName: 'SearchPath';
-    description: 'A declarative route the search engine uses to resolve a query to a backend.';
+    description: 'A named, reusable search path definition that encodes traversal logic through the aiueos search graph.';
     displayName: 'Search Path';
     icon: {
       type: 'blueprint';
@@ -94,51 +166,113 @@ export interface SearchPath extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
-      vectorStores: $ObjectMetadata.Link<VectorStore, true>;
+      executingQueries: $ObjectMetadata.Link<SearchQuery, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'pathId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   description: When the record was created (UTC).
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompiledAt'
+       */
+      compiledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
+       *
+       *   display name: 'EgressPermitted'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
+       *
+       *   display name: 'ExecutionMode'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
+       *
+       *   display name: 'GovernanceStatus'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
+       *
+       *   display name: 'HopCount'
        */
-      pathClass: $PropertyDef<'string', 'nullable', 'single'>;
+      hopCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
+       *
+       *   display name: 'IsWasmBacked'
+       */
+      isWasmBacked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PathExpression'
        */
       pathExpression: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   description: When the record last changed (UTC).
+       *   display name: 'PathId'
+       */
+      pathId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PathName'
+       */
+      pathName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.SearchPath';
     status: 'ACTIVE';
-    titleProperty: 'pathExpression';
+    titleProperty: 'pathId';
     type: 'object';
     visibility: undefined;
   };
@@ -148,7 +282,7 @@ export const SearchPath = {
   type: 'object',
   apiName: 'SearchPath',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'pathId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SearchPath',
