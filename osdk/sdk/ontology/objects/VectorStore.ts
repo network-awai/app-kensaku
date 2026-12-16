@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { SearchIndex } from './SearchIndex.js';
 import type { SearchPath } from './SearchPath.js';
-import type { MigrationPlan } from './MigrationPlan.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -21,87 +21,59 @@ export namespace VectorStore {
     | 'createdAt'
     | 'dimensionCount'
     | 'documentCount'
-    | 'egressPermitted'
     | 'entityId'
-    | 'executionMode'
-    | 'governanceStatus'
     | 'lastIndexedAt'
+    | 'searchPathId'
+    | 'state'
     | 'storeName'
-    | 'updatedAt'
-    | 'validationDigest';
+    | 'updatedAt';
 
   export interface Links {
-    readonly governingMigration: $SingleLinkAccessor<MigrationPlan>;
-    readonly indexingSearchPath: $SingleLinkAccessor<SearchPath>;
+    readonly searchIndexes: SearchIndex.ObjectSet;
+    readonly searchPath: $SingleLinkAccessor<SearchPath>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   description: When the record was created (UTC).
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
-     *
-     *   display name: 'DimensionCount'
      */
     readonly dimensionCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
-     *
-     *   display name: 'DocumentCount'
      */
     readonly documentCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
-     *
-     *   display name: 'EgressPermitted'
-     */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
      */
     readonly entityId: $PropType['string'];
     /**
      *   property status: active
-     *
-     *   display name: 'ExecutionMode'
-     */
-    readonly executionMode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'GovernanceStatus'
-     */
-    readonly governanceStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LastIndexedAt'
      */
     readonly lastIndexedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
-     *
-     *   display name: 'StoreName'
+     */
+    readonly searchPathId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     */
+    readonly state: $PropType['string'] | undefined;
+    /**
+     *   property status: active
      */
     readonly storeName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'UpdatedAt'
+     *   description: When the record last changed (UTC).
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ValidationDigest'
-     */
-    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -132,7 +104,7 @@ export interface VectorStore extends $ObjectTypeDefinition {
     strictProps: VectorStore.StrictProps;
     requiredProps: 'entityId';
     apiName: 'VectorStore';
-    description: 'A LanceDB-backed vector store instance used for semantic search indexing.';
+    description: 'A vector store (RisingWave IVF / IVF+PQ) that backs semantic indexes.';
     displayName: 'Vector Store';
     icon: {
       type: 'blueprint';
@@ -140,15 +112,11 @@ export interface VectorStore extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {
-      DomainGovernedArtifact: {};
-    };
-    inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
-    };
+    interfaceMap: {};
+    inverseInterfaceMap: {};
     links: {
-      governingMigration: $ObjectMetadata.Link<MigrationPlan, false>;
-      indexingSearchPath: $ObjectMetadata.Link<SearchPath, false>;
+      searchIndexes: $ObjectMetadata.Link<SearchIndex, true>;
+      searchPath: $ObjectMetadata.Link<SearchPath, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,73 +125,47 @@ export interface VectorStore extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   description: When the record was created (UTC).
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'DimensionCount'
        */
       dimensionCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'DocumentCount'
        */
       documentCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'EgressPermitted'
-       */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
        */
       entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'ExecutionMode'
-       */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'GovernanceStatus'
-       */
-      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LastIndexedAt'
        */
       lastIndexedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'StoreName'
+       */
+      searchPathId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       */
+      state: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
        */
       storeName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'UpdatedAt'
+       *   description: When the record last changed (UTC).
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ValidationDigest'
-       */
-      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.VectorStore';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'storeName';
     type: 'object';
     visibility: undefined;
   };

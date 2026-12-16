@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WasmArtifact } from './WasmArtifact.js';
 import type { VectorStore } from './VectorStore.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,83 +17,45 @@ import type {
 
 export namespace SearchPath {
   export type PropertyKeys =
-    | 'createdAt'
-    | 'egressPermitted'
-    | 'entityId'
-    | 'executionMode'
-    | 'governanceStatus'
-    | 'isActive'
-    | 'lastModified'
-    | 'pathExpression'
-    | 'updatedAt'
-    | 'validationDigest';
+    'createdAt' | 'entityId' | 'isActive' | 'lastModified' | 'pathClass' | 'pathExpression' | 'updatedAt';
 
   export interface Links {
-    readonly linkedVectorStores: VectorStore.ObjectSet;
-    readonly producedArtifacts: WasmArtifact.ObjectSet;
+    readonly vectorStores: VectorStore.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   description: When the record was created (UTC).
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
-     *
-     *   display name: 'EgressPermitted'
-     */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
      */
     readonly entityId: $PropType['string'];
     /**
      *   property status: active
-     *
-     *   display name: 'ExecutionMode'
-     */
-    readonly executionMode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'GovernanceStatus'
-     */
-    readonly governanceStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'IsActive'
      */
     readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
-     *
-     *   display name: 'LastModified'
      */
     readonly lastModified: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
-     *
-     *   display name: 'PathExpression'
+     */
+    readonly pathClass: $PropType['string'] | undefined;
+    /**
+     *   property status: active
      */
     readonly pathExpression: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'UpdatedAt'
+     *   description: When the record last changed (UTC).
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ValidationDigest'
-     */
-    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -125,7 +86,7 @@ export interface SearchPath extends $ObjectTypeDefinition {
     strictProps: SearchPath.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SearchPath';
-    description: 'A declarative search path definition used by the aiueos search engine to resolve query routes.';
+    description: 'A declarative route the search engine uses to resolve a query to a backend.';
     displayName: 'Search Path';
     icon: {
       type: 'blueprint';
@@ -133,15 +94,10 @@ export interface SearchPath extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {
-      DomainGovernedArtifact: {};
-    };
-    inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
-    };
+    interfaceMap: {};
+    inverseInterfaceMap: {};
     links: {
-      linkedVectorStores: $ObjectMetadata.Link<VectorStore, true>;
-      producedArtifacts: $ObjectMetadata.Link<WasmArtifact, true>;
+      vectorStores: $ObjectMetadata.Link<VectorStore, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -150,67 +106,39 @@ export interface SearchPath extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   description: When the record was created (UTC).
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'EgressPermitted'
-       */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
        */
       entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'ExecutionMode'
-       */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'GovernanceStatus'
-       */
-      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'IsActive'
        */
       isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'LastModified'
        */
       lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'PathExpression'
+       */
+      pathClass: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
        */
       pathExpression: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'UpdatedAt'
+       *   description: When the record last changed (UTC).
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ValidationDigest'
-       */
-      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.SearchPath';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'pathExpression';
     type: 'object';
     visibility: undefined;
   };

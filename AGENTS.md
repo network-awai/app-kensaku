@@ -5,7 +5,7 @@
 ## Backend Direction
 
 - `search.etzhayyim.com` は RisingWave 上の IVF / IVF+PQ 検索を前提にする。
-- 旧 LanceDB / Tonbo API は deprecated。`lancedb-api/` は historical stub として扱い、新規経路へ戻さない。
+- 旧 LanceDB / Tonbo API は deprecated。未使用だった `lancedb-api/` (Python stub) は削除済み。新規経路へ戻さない。
 - 旧 Kotodama graph/Cypher 前提の `:Page` / `LINKS_TO` 検索は互換説明としてのみ残し、primary path にはしない。
 - Primary text/web corpus は `vertex_wet_chunk`。検索用の近傍候補は `embedding`, `embedding_norm`, `ivf_cluster_id` と `vertex_wet_chunk_pq` / `vertex_pq_codebook` を使う。
 - 汎用 768d embedding search は `vertex_vector_embedding_768` (`space_id = etzhayyim-mm-768`) を使う。
@@ -44,3 +44,11 @@
 ## Ops Checks
 
 - `kubectl logs -n kotodama-runtime deploy/search-mcp-component`
+
+## Ontology (OSDK)
+
+- `osdk/ontology-spec.mts` is the user ontology (user data only): SearchQuery, Document, SearchIndex, RankingSignal, ResultPage, SearchResult, SearchHistory, SearchHistoryEntry, SearchSource, VectorStore, SearchPath.
+- Sibling-app types (otegami `Message`, hozon `File`, memo `Note`, renrakusaki `Person`) are referenced by api name, never copied.
+- Repository-management types (WasmArtifact, McpComponent, PublicationRecord, MigrationPlan) live in `osdk/repo-meta.spec.mts` under the `repometa.` namespace (`osdk/repo-meta/ontology.json`).
+- Functions (query types) live in `osdk/functions.mts`; the generated SDK carries them as `$Queries`.
+- After editing a spec run `pnpm --dir osdk run generate-sdk`; CI runs `pnpm --dir osdk run check`.
