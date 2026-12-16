@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "baseUrl": ".",
+    "paths": {
+      "@kensaku/osdk": ["osdk/sdk/index.ts"],
+      "@osdk/client": ["node_modules/@osdk/client"],
+      "@osdk/api": ["node_modules/@osdk/api"],
+      "@osdk/foundry.ontologies": ["node_modules/.pnpm/node_modules/@osdk/foundry.ontologies"]
+    },
+    "types": ["node", "vite/client", "@testing-library/jest-dom/vitest"]
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "test/**/*.ts", "test/**/*.tsx", "scripts/**/*.mts"]
+}
