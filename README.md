@@ -10,9 +10,9 @@
 - Actions は `useAction` で VALIDATE_ONLY の VALID receipt を確認してから VALIDATE_AND_EXECUTE を呼ぶ。
 - Android host は共有 `awai-system-bars` をコンパイルし、作成時と構成変更時に `SystemBars.applyForUiMode` を呼ぶ。`App.tsx` は `bind_native` を一度適用する。
 
-## Legacy contracts
+## Implementation
 
-search-mcp-component と旧CLJK/React画面は契約参照として残す。
+現行の React 画面、生成OSDKクライアント、インプロセスOSDKランタイムを正本とする。
 
 ## Develop and test
 
@@ -21,4 +21,5 @@ pnpm install
 pnpm run typecheck
 pnpm run test:unit
 pnpm run build
+pnpm run test:osdk
 ```

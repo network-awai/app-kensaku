@@ -41,10 +41,6 @@
 - Image fetch/WebP/OCR is integrated for selected pipelines (`ndl-image-ocr-ingest`, biblio OCR, patent blob conversion). It is not yet a repo-wide guarantee that every web image is captured, licensed, OCRed/captioned, and exported for model training.
 - Training export is governed by `v_training_text` / `vertex_training_shard` and related lineage tables. Image binaries and OCR text must be gated by license, sensitivity, robots/terms, provenance, and dataset lineage before use in LLM or multimodal model training.
 
-## Ops Checks
-
-- `kubectl logs -n kotodama-runtime deploy/search-mcp-component`
-
 ## Ontology (OSDK)
 
 - `osdk/ontology-spec.mts` is the user ontology (user data only): SearchQuery, Document, SearchIndex, RankingSignal, ResultPage, SearchResult, SearchHistory, SearchHistoryEntry, SearchSource, VectorStore, SearchPath.
