@@ -7,7 +7,7 @@
 - **Canonical Interface**: `gov.DomainGovernedArtifact` (zero local interface duplication)
 - **Canonical Parent Target**: `oac.SekaiShushuDomain`
 - **Cross-Ontology Links (2)**: `kensakuSearchOntologyToRepositoryAnchor` -> `gov.RepositoryAnchor`, `kensakuSearchOntologyToCanonicalParent` -> `oac.SekaiShushuDomain`
-- **Indexed Markdown Artifacts**: 4 (`osdk/docs-manifest.oac.kotoba`)
+- **Indexed Markdown Artifacts**: 2 (`osdk/docs-manifest.oac.kotoba`)
 
 ## Local ObjectTypes (6)
 - `SearchQuery` (PK: `queryId`) — A user-initiated search query with its text, filters, and execution metadata.

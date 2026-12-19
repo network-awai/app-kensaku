@@ -26,7 +26,7 @@ export const CROSS_ONTOLOGY_LINKS = [
     "foreignKey": "canonicalTargetId"
   }
 ] as const;
-export const MD_DOCS_INDEXED = 4 as const;
+export const MD_DOCS_INDEXED = 2 as const;
 export const SDK_PACKAGE_NAME = "@itonami/kensaku-search-ontology-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
