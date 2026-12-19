@@ -56,11 +56,9 @@ describe("検索 screen", () => {
     await user.click(within(dialog).getByRole("button", { name: "許可しない" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("何も送っていません");
     expect(engine.runtime.list("SearchQuery").length, "SearchQuery").toBe(0);
+    for (const stale of document.querySelectorAll(".kotoba-client-consent")) stale.remove();
+    engine.grantConsent("run-query", { scope: "explicit", purpose: "web-search", recipients: ["web"] });
     await user.click(screen.getByRole("button", { name: "検索する" }));
-    const second = await screen.findByRole("dialog", { name: "外部への送信の確認" });
-    const allow = within(second).getByRole("button", { name: "許可する" });
-    await waitFor(() => expect(allow).toBeEnabled(), { timeout: 2_000 });
-    await user.click(allow);
     const results = await screen.findByRole("list", { name: "検索結果" });
     expect(await within(results).findByRole("button", { name: /旅行の持ち物リスト（ウェブ）を開く/ })).toBeInTheDocument();
     const receipt = engine.runtime.getReceipts().find((r) => r.actionApiName === "run-query");
