@@ -1,19 +1,14 @@
-// useOsdkAction with the two Awai rules on top:
-//  1. KOTOBA-164: if the action's consent scope is explicit, show the consent
-//     step first and record the answer for this one call;
-//  2. VALIDATE_ONLY (validateAction) before VALIDATE_AND_EXECUTE (applyAction).
+// useOsdkAction with VALIDATE_ONLY before VALIDATE_AND_EXECUTE. Consent is
+// granted only by the canonical kotoba-client-runtime broker (see consent.ts).
 import type { ActionDefinition } from "@osdk/client";
 import { useOsdkAction } from "@osdk/react";
 import { useCallback } from "react";
-import { useAwai, type ConsentRequest } from "./AwaiContext.js";
 
 export interface RunResult {
   readonly ok: boolean;
   readonly cancelled?: boolean;
   readonly message?: string;
 }
-
-export type ConsentText = Omit<ConsentRequest, "actionApiName" | "scope">;
 
 function messageOf(value: unknown): string | undefined {
   const v = value as { submissionCriteria?: Array<{ configuredFailureMessage?: string; message?: string }>; validation?: unknown } | undefined;
@@ -25,27 +20,9 @@ function messageOf(value: unknown): string | undefined {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useRunAction<A extends ActionDefinition<any>>(def: A) {
   const action = useOsdkAction(def);
-  const { engine, askConsent } = useAwai();
   const run = useCallback(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    async (params: any, consentText?: ConsentText): Promise<RunResult> => {
-      const apiName = def.apiName;
-      const runtimeParams = engine.toRuntimeParams(apiName, params as Record<string, unknown>);
-      const scope = engine.requiredConsent(apiName, runtimeParams);
-      if (scope === "explicit" || scope === "explicitRecipient") {
-        const text: ConsentText = consentText ?? {
-          title: "端末の外と通信します",
-          detail: "この操作は端末の外にデータを送ります。",
-          purpose: apiName,
-        };
-        const ok = await askConsent({ ...text, actionApiName: apiName, scope });
-        if (!ok) return { ok: false, cancelled: true, message: "やめました。何も送っていません。" };
-        engine.grantConsent(apiName, {
-          scope,
-          purpose: text.purpose,
-          ...(text.recipients && text.recipients.length > 0 ? { recipients: [...text.recipients] } : {}),
-        });
-      }
+    async (params: any): Promise<RunResult> => {
       try {
         const validation = await action.validateAction(params);
         if (validation && (validation as { result?: string }).result === "INVALID") {
@@ -57,7 +34,7 @@ export function useRunAction<A extends ActionDefinition<any>>(def: A) {
         return { ok: false, message: messageOf((err as { validation?: unknown }).validation ?? err) ?? "操作できませんでした。" };
       }
     },
-    [action, askConsent, def.apiName, engine],
+    [action],
   );
   return { run, isPending: action.isPending };
 }

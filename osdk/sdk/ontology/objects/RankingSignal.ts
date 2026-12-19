@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { Document } from './Document.js';
+import type { SearchIndex } from './SearchIndex.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,108 +17,47 @@ import type {
 
 export namespace RankingSignal {
   export type PropertyKeys =
-    | 'canonicalTargetId'
-    | 'createdAt'
-    | 'egressPermitted'
-    | 'executionMode'
-    | 'governanceStatus'
-    | 'isActive'
-    | 'ontologyVerificationState'
-    | 'repositoryAnchorId'
-    | 'signalId'
-    | 'signalType'
-    | 'targetDocumentId'
-    | 'updatedAt'
-    | 'validationDigest'
-    | 'weight';
+    'createdAt' | 'enabled' | 'indexId' | 'kind' | 'name' | 'signalId' | 'updatedAt' | 'weight';
 
   export interface Links {
-    readonly rankedDocuments: Document.ObjectSet;
+    readonly searchIndex: $SingleLinkAccessor<SearchIndex>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CanonicalTargetId'
-     */
-    readonly canonicalTargetId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CreatedAt'
+     *   description: When the record was created (UTC).
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
-     *
-     *   display name: 'EgressPermitted'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly enabled: $PropType['boolean'] | undefined;
     /**
      *   property status: active
-     *
-     *   display name: 'ExecutionMode'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly indexId: $PropType['string'] | undefined;
     /**
      *   property status: active
-     *
-     *   display name: 'GovernanceStatus'
      */
-    readonly governanceStatus: $PropType['string'] | undefined;
+    readonly kind: $PropType['string'] | undefined;
     /**
      *   property status: active
-     *
-     *   display name: 'IsActive'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly name: $PropType['string'] | undefined;
     /**
      *   property status: active
-     *
-     *   display name: 'OntologyVerificationState'
-     */
-    readonly ontologyVerificationState: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'RepositoryAnchorId'
-     */
-    readonly repositoryAnchorId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SignalId'
      */
     readonly signalId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'SignalType'
-     */
-    readonly signalType: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TargetDocumentId'
-     */
-    readonly targetDocumentId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'UpdatedAt'
+     *   description: When the record last changed (UTC).
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
-     *
-     *   display name: 'ValidationDigest'
-     */
-    readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Weight'
      */
     readonly weight: $PropType['double'] | undefined;
   }
@@ -151,7 +90,7 @@ export interface RankingSignal extends $ObjectTypeDefinition {
     strictProps: RankingSignal.StrictProps;
     requiredProps: 'signalId';
     apiName: 'RankingSignal';
-    description: 'A signal used to adjust document ranking within search results.';
+    description: 'A weighted signal that contributes to result ranking for one index.';
     displayName: 'Ranking Signal';
     icon: {
       type: 'blueprint';
@@ -159,14 +98,10 @@ export interface RankingSignal extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {
-      'gov.DomainGovernedArtifact': {};
-    };
-    inverseInterfaceMap: {
-      'gov.DomainGovernedArtifact': {};
-    };
+    interfaceMap: {};
+    inverseInterfaceMap: {};
     links: {
-      rankedDocuments: $ObjectMetadata.Link<Document, true>;
+      searchIndex: $ObjectMetadata.Link<SearchIndex, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'signalId';
@@ -175,91 +110,43 @@ export interface RankingSignal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CanonicalTargetId'
-       */
-      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CreatedAt'
+       *   description: When the record was created (UTC).
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'EgressPermitted'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      enabled: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'ExecutionMode'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      indexId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'GovernanceStatus'
        */
-      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      kind: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'IsActive'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      name: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'OntologyVerificationState'
-       */
-      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'RepositoryAnchorId'
-       */
-      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SignalId'
        */
       signalId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignalType'
-       */
-      signalType: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TargetDocumentId'
-       */
-      targetDocumentId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'UpdatedAt'
+       *   description: When the record last changed (UTC).
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'ValidationDigest'
-       */
-      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Weight'
        */
       weight: $PropertyDef<'double', 'nullable', 'single'>;
     };
     rid: 'ri.RankingSignal';
     status: 'ACTIVE';
-    titleProperty: 'signalId';
+    titleProperty: 'name';
     type: 'object';
     visibility: undefined;
   };

@@ -4,7 +4,7 @@ import { useOsdkFunction, useOsdkObject, useOsdkObjects } from "@osdk/react";
 import { useState } from "react";
 import { SearchHistory, SearchHistoryEntry, clearHistory, deleteHistoryEntry, searchHistory, updateSearchHistory } from "@kensaku/osdk";
 import { useAwai } from "../ui/AwaiContext.js";
-import { ConfirmDialog } from "../ui/ConsentDialog.js";
+import { ConfirmDialog } from "../ui/ConfirmDialog.js";
 import { SCOPE_LABELS, dayLabel, formatDateTime } from "../ui/sources.js";
 import { useRunAction } from "../ui/useRunAction.js";
 

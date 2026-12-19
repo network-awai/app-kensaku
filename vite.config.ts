@@ -6,13 +6,17 @@ const here = import.meta.dirname;
 
 export const alias = [
   { find: /^@kensaku\/osdk$/, replacement: resolve(here, "osdk/sdk/index.ts") },
+  { find: /^@awai\/ui\/react$/, replacement: resolve(here, "vendor/awai-ui/react/index.js") },
 ];
 
 export default defineConfig({
   root: resolve(here, "src"),
   base: "./",
   plugins: [react()],
-  resolve: { alias },
+  resolve: {
+    dedupe: ["react", "react-dom", "@osdk/client", "@osdk/api", "@osdk/react", "@osdk/react-components"],
+    alias,
+  },
   build: {
     outDir: resolve(here, "dist"),
     emptyOutDir: true,

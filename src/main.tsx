@@ -1,4 +1,7 @@
 import "./styles/app.css";
+import "@osdk/react-components/styles.css";
+import "@awai/ui/style.css";
+import "../vendor/awai-ui/kotoba-client-consent.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.js";
@@ -14,7 +17,6 @@ async function bootstrap() {
   const root = document.getElementById("root");
   if (!root) throw new Error("Missing #root");
   document.documentElement.classList.add("awai-ui");
-  if (shell.native) document.documentElement.classList.add("awai-native-host");
   createRoot(root).render(
     <StrictMode>
       <App client={client} engine={engine} shell={shell} initialQuery={launch?.text} />

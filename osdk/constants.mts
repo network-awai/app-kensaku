@@ -1,71 +1,29 @@
+import { actions as userActions, objects as userObjects } from "./ontology-spec.mts";
+import { actions as metaActions, objects as metaObjects, REPO_META_NAMESPACE } from "./repo-meta.spec.mts";
+
 export const REPO_FULL_NAME = "network-awai/app-kensaku" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.network-awai-app-kensaku-v1" as const;
-export const ONTOLOGY_NAMESPACE = "network.awai.kensakusearchontology" as const;
+export const REPO_META_ONTOLOGY_RID = "ri.ontology.main.ontology.network-awai-app-kensaku-repo-meta-v1" as const;
+export const ONTOLOGY_NAMESPACE = "network.awai.networkawaiappsearch" as const;
 export const ONTOLOGY_API_NAME = "networkAwaiAppKensaku" as const;
 export const ONTOLOGY_DISPLAY_NAME = "Kensaku Search Ontology" as const;
-export const ONTOLOGY_SUMMARY = "A Palantir Foundry OSDK ontology for the Kensaku search application, modeling search queries, documents, indexes, ranking signals, and search history with Kotoba S-form governance." as const;
-export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
-export const CROSS_ONTOLOGY_MODE = true as const;
-export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
-export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
-export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
-export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
-export const CROSS_ONTOLOGY_LINKS = [
-  {
-    "apiName": "kensakuSearchOntologyToRepositoryAnchor",
-    "fromObject": "SearchQuery",
-    "targetObject": "gov.RepositoryAnchor",
-    "targetOntology": "west-manifest.governance-core",
-    "foreignKey": "repositoryAnchorId"
-  },
-  {
-    "apiName": "kensakuSearchOntologyToCanonicalParent",
-    "fromObject": "SearchQuery",
-    "targetObject": "oac.SekaiShushuDomain",
-    "targetOntology": "itonami.oac.keisan.shushu",
-    "foreignKey": "canonicalTargetId"
-  }
-] as const;
-export const MD_DOCS_INDEXED = 4 as const;
-export const SDK_PACKAGE_NAME = "@itonami/kensaku-search-ontology-osdk/1" as const;
+export const ONTOLOGY_SUMMARY =
+  "User ontology for Awai Kensaku (search): queries, indexed documents, indexes, ranking signals, result pages, search history, search sources across sibling Awai apps, vector stores and search paths." as const;
+export const SDK_PACKAGE_NAME = "@itonami/network-awai-app-kensaku-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
+export const CONSENT_SCOPE_RULE = "KOTOBA-164" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
 
 export const EXECUTION_MODES = ["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"] as const;
 export type ExecutionMode = (typeof EXECUTION_MODES)[number];
 
-export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"] as const;
-export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
-
-export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "SearchQuery": "queryId",
-  "Document": "documentId",
-  "SearchIndex": "indexId",
-  "RankingSignal": "signalId",
-  "SearchHistory": "historyId",
-  "SearchPath": "pathId"
-} as const;
-export const ACTION_BINDINGS = {
-  "create-search-query": {
-    "objectType": "SearchQuery",
-    "primaryKey": "queryId"
-  },
-  "index-document": {
-    "objectType": "Document",
-    "primaryKey": "documentId"
-  },
-  "update-ranking-signal": {
-    "objectType": "RankingSignal",
-    "primaryKey": "signalId"
-  },
-  "define-search-path": {
-    "objectType": "SearchPath",
-    "primaryKey": "pathId"
-  },
-  "delete-search-history": {
-    "objectType": "SearchHistory",
-    "primaryKey": "historyId"
-  }
-} as const;
-export type ActionApiName = keyof typeof ACTION_BINDINGS;
+export const OBJECT_TYPE_PRIMARY_KEYS: Readonly<Record<string, string>> = Object.fromEntries(
+  userObjects.map((o) => [o.apiName, o.primaryKey]),
+);
+export const ACTION_BINDINGS: Readonly<Record<string, { objectType: string; kind: string }>> = Object.fromEntries(
+  userActions.map((a) => [a.apiName, { objectType: a.objectType, kind: a.kind }]),
+);
+export const REPO_META_OBJECT_TYPES: readonly string[] = metaObjects.map((o) => `${REPO_META_NAMESPACE}${o.apiName}`);
+export const REPO_META_ACTIONS: readonly string[] = metaActions.map((a) => `${REPO_META_NAMESPACE}${a.apiName}`);
+export type ActionApiName = string;

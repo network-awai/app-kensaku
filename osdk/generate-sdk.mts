@@ -12,6 +12,10 @@ import {
   ONTOLOGY_SUMMARY,
   SDK_PACKAGE_NAME,
 } from "./constants.mts";
+import { QUERY_TYPES } from "./functions.mts";
+import { renderKotobaCompanion } from "./oac-kotoba.mts";
+import { userOntologySpec } from "./ontology-spec.mts";
+import { repoMetaOntologySpec } from "./repo-meta.spec.mts";
 
 type OntologyIr = Parameters<typeof OntologyIrToFullMetadataConverter.getFullMetadataFromIr>[0];
 
@@ -29,10 +33,24 @@ function mergeImportedIntoOntologyIr(raw: { ontology: OntologyIr; importedOntolo
   };
 }
 
+
 const osdkDir = import.meta.dirname;
 const writeMode = process.argv.includes("--write");
-const makerEntry = join(osdkDir, "node_modules", "@osdk", "maker", "bin", "maker.mjs");
+const compilerEntry = join(osdkDir, "compile-ontology.mts");
 const nodeMajor = Number(process.versions.node.split(".")[0]);
+const nodeArgs = nodeMajor < 24 ? ["--experimental-strip-types", "--no-warnings"] : [];
+
+/** Secondary Maker namespaces compiled to IR only (no client SDK): repository-management types. */
+const SECONDARY_ONTOLOGIES = [
+  { input: "ontology.repo-meta.mts", output: join("repo-meta", "ontology.json"), apiNamespace: "repometa." },
+] as const;
+
+function compileIr(input: string, output: string, apiNamespace = "") {
+  execFileSync(process.execPath, [...nodeArgs, compilerEntry, join(osdkDir, input), output, apiNamespace], {
+    cwd: osdkDir,
+    stdio: "inherit",
+  });
+}
 
 function canonicalize(value: unknown): unknown {
   if (Array.isArray(value)) return value.map((item) => canonicalize(item));
@@ -49,16 +67,12 @@ function canonicalize(value: unknown): unknown {
 
 async function generateInto(directory: string) {
   const ontologyPath = join(directory, "ontology.json");
-  const nodeArgs = nodeMajor < 24 ? ["--experimental-strip-types", "--no-warnings", makerEntry] : [makerEntry];
-  execFileSync(process.execPath, [...nodeArgs, "-i", join(osdkDir, "ontology.mts"), "-o", ontologyPath], {
-    cwd: directory,
-    stdio: "inherit",
-  });
+  compileIr("ontology.mts", ontologyPath);
 
   const rawOntologyJson = await readFile(ontologyPath, "utf8");
   const parsedRaw = JSON.parse(rawOntologyJson) as { ontology: OntologyIr; importedOntology?: Partial<OntologyIr> };
-  const mergedIr = mergeImportedIntoOntologyIr(parsedRaw);
-  const metadata = OntologyIrToFullMetadataConverter.getFullMetadataFromIr(mergedIr);
+  // Referenced sibling-app types are merged so the generated SDK can type cross-app links.
+  const metadata = OntologyIrToFullMetadataConverter.getFullMetadataFromIr(mergeImportedIntoOntologyIr(parsedRaw));
   metadata.ontology = {
     ...metadata.ontology,
     rid: ONTOLOGY_RID,
@@ -66,6 +80,7 @@ async function generateInto(directory: string) {
     displayName: ONTOLOGY_DISPLAY_NAME,
     description: ONTOLOGY_SUMMARY,
   };
+  metadata.queryTypes = structuredClone(QUERY_TYPES) as typeof metadata.queryTypes;
 
   const metadataJson = `${JSON.stringify(canonicalize(metadata), null, 2)}\n`;
   const sdkDir = join(directory, "sdk");
@@ -84,7 +99,14 @@ async function generateInto(directory: string) {
     "module",
   );
 
-  return { rawOntologyJson, metadataJson, sdkDir };
+  const secondary: Array<{ output: string; json: string }> = [];
+  for (const o of SECONDARY_ONTOLOGIES) {
+    const out = join(directory, o.output.replaceAll("/", "__"));
+    compileIr(o.input, out, o.apiNamespace);
+    secondary.push({ output: o.output, json: await readFile(out, "utf8") });
+  }
+
+  return { rawOntologyJson, metadataJson, sdkDir, secondary };
 }
 
 async function listFiles(directory: string) {
@@ -107,6 +129,22 @@ function digestFiles(files: Array<{ path: string; bytes: Buffer }>): string {
   return hash.digest("hex");
 }
 
+const kotobaCompanion = renderKotobaCompanion(
+  {
+    ontologyName: "network.awai.networkawaiappsearch.ontology",
+    authority: "network-awai/app-kensaku",
+    prefix: "network-awai-app-kensaku",
+    iriBase: "https://itonami.cloud/ns/network-awai-app-kensaku#",
+    asOf: "2026-12-16",
+  },
+  [
+    { title: "User ontology", spec: userOntologySpec, namespace: "" },
+    { title: "Repo-meta namespace (repometa.)", spec: repoMetaOntologySpec, namespace: "repometa." },
+  ],
+  Object.values(QUERY_TYPES),
+);
+const targetKotoba = join(osdkDir, "ontology.oac.kotoba");
+
 const workRoot = await mkdtemp(join(tmpdir(), "itonami-osdk-gen-"));
 const firstDir = join(workRoot, "first");
 const secondDir = join(workRoot, "second");
@@ -123,6 +161,7 @@ try {
   if (
     first.rawOntologyJson !== second.rawOntologyJson ||
     first.metadataJson !== second.metadataJson ||
+    first.secondary.some((s, i) => s.json !== second.secondary[i]?.json) ||
     firstTreeSha !== secondTreeSha
   ) {
     throw new Error("Non-deterministic OSDK generation output detected");
@@ -137,6 +176,10 @@ try {
       ontologySha256,
       ontologyMetadataSha256,
       sdkTreeSha256: firstTreeSha,
+      secondaryOntologies: first.secondary.map((s) => ({
+        path: s.output,
+        sha256: createHash("sha256").update(s.json, "utf8").digest("hex"),
+      })),
       fileCount: firstFiles.length,
       files: firstFiles.map(({ path, bytes }) => ({
         path: `sdk/${path}`,
@@ -156,6 +199,11 @@ try {
     await writeFile(targetOnt, first.rawOntologyJson, "utf8");
     await writeFile(targetMeta, first.metadataJson, "utf8");
     await writeFile(targetManifest, sdkManifestJson, "utf8");
+    for (const s of first.secondary) {
+      await mkdir(join(osdkDir, s.output, ".."), { recursive: true });
+      await writeFile(join(osdkDir, s.output), s.json, "utf8");
+    }
+    await writeFile(targetKotoba, kotobaCompanion, "utf8");
     await rm(targetSdk, { recursive: true, force: true });
     await cp(first.sdkDir, targetSdk, { recursive: true });
     console.log(`Generated ${firstFiles.length} SDK files + ontology.json + ontology-metadata.json + sdk-manifest.json`);
@@ -165,6 +213,13 @@ try {
     const curManifest = await readFile(targetManifest, "utf8").catch(() => undefined);
     if (curOnt !== first.rawOntologyJson || curMeta !== first.metadataJson || curManifest !== sdkManifestJson) {
       throw new Error("Checked-in OSDK artifacts differ from Maker/Generator output");
+    }
+    if ((await readFile(targetKotoba, "utf8").catch(() => undefined)) !== kotobaCompanion) {
+      throw new Error("Checked-in ontology.oac.kotoba differs from the rendered companion");
+    }
+    for (const s of first.secondary) {
+      const cur = await readFile(join(osdkDir, s.output), "utf8").catch(() => undefined);
+      if (cur !== s.json) throw new Error(`Checked-in ${s.output} differs from Maker output`);
     }
     const curFiles = await listFiles(targetSdk).catch(() => []);
     if (digestFiles(curFiles) !== firstTreeSha) {

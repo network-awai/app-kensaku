@@ -1,23 +1,12 @@
-import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { createClient, type Client } from "@osdk/client";
-import {
-  ACTION_BINDINGS,
-  CREDENTIAL_CARDS_ADR,
-  GREEN_CROSS_ADR,
-  OBJECT_TYPE_PRIMARY_KEYS,
-  ONTOLOGY_API_NAME,
-  ONTOLOGY_NAMESPACE,
-  ONTOLOGY_RID,
-  REPO_FULL_NAME,
-  RESERVED_YATAVERSE_PORT,
-  type ActionApiName,
-  type ExecutionMode,
-} from "./constants.mts";
-import { $Actions, $Interfaces, $Objects, $ontologyRid } from "./sdk/dist/index.js";
+// In-process OSDK action runtime driven by an OntologySpec.
+// Every action goes VALIDATE_ONLY -> VALIDATE_AND_EXECUTE, bound by a digest,
+// with type / enum / length / range / domain validation, the KOTOBA-164 consent
+// gate, Green-Cross (ADR-2608130100) and Credential Cards (ADR-0093) fail-closed.
+import { sha256Hex } from "./sha256.mts";
+import { checkConsent, type ConsentGrant, type ConsentScope } from "./consent.mts";
+import { CREDENTIAL_CARDS_ADR, GREEN_CROSS_ADR, type ExecutionMode } from "./constants.mts";
+import type { ActionContext, ActionSpec, ObjectSpec, OntologySpec, PropSpec } from "./oac-spec.mts";
 
-const osdkDir = import.meta.dirname;
 const SECRET_PATTERNS = [
   /\bsk-[A-Za-z0-9_-]{16,}\b/,
   /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{20,}\b/,
@@ -42,34 +31,70 @@ const FORBIDDEN_CREDENTIAL_KEYS = new Set([
   "cookie",
 ]);
 
-export { $Actions, $Interfaces, $Objects, $ontologyRid };
+const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
+
+export type Row = Record<string, unknown>;
 
 export interface ActionReceipt {
-  readonly actionApiName: ActionApiName;
+  readonly actionApiName: string;
+  readonly kind: ActionSpec["kind"];
   readonly objectType: string;
   readonly primaryKeyValue: string;
   readonly executionMode: ExecutionMode;
   readonly validationDigest: string;
-  readonly egressPermitted: boolean;
+  readonly consentScope: ConsentScope;
+  readonly egressPermitted: false;
+  readonly proposalOnly: true;
   readonly recordedAt: string;
 }
 
 export interface OsdkActionResult {
   readonly ok: boolean;
   readonly reason?: string;
+  readonly validationDigest?: string;
   readonly receipt?: ActionReceipt;
-  readonly record?: Record<string, unknown>;
+  readonly record?: Row;
 }
 
-export function computeValidationDigest(payload: Record<string, unknown>): string {
-  const sorted: Record<string, unknown> = {};
-  for (const k of Object.keys(payload).sort()) {
-    if (k !== "validationDigest" && k !== "executionMode") sorted[k] = payload[k];
-  }
-  return createHash("sha256").update(JSON.stringify(sorted)).digest("hex");
+export interface ExecuteOptions {
+  readonly validationDigest?: string;
+  readonly consent?: ConsentGrant;
 }
 
-export function assertGreenCrossSafe(params: Record<string, unknown>): void {
+/** Writable view handed to action effects (cascades and derived records). */
+export interface Transaction extends ActionContext {
+  put(objectType: string, row: Row): void;
+  remove(objectType: string, primaryKey: string): void;
+}
+
+export type ActionEffect = (params: Readonly<Row>, tx: Transaction, record: Row | undefined) => void;
+
+export interface RuntimeOptions {
+  readonly now?: () => string;
+  readonly effects?: Readonly<Record<string, ActionEffect>>;
+}
+
+export function canonicalJson(value: unknown): string {
+  const norm = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(norm);
+    if (v !== null && typeof v === "object") {
+      const out: Record<string, unknown> = {};
+      for (const k of Object.keys(v as Row).sort()) {
+        const x = (v as Row)[k];
+        if (x !== undefined) out[k] = norm(x);
+      }
+      return out;
+    }
+    return v;
+  };
+  return JSON.stringify(norm(value));
+}
+
+export function computeValidationDigest(actionApiName: string, params: Readonly<Row>): string {
+  return sha256Hex(canonicalJson({ actionApiName, params }));
+}
+
+export function assertGreenCrossSafe(params: Readonly<Row>): void {
   if (params.egressPermitted === true) {
     throw new Error(`Green-Cross violation (${GREEN_CROSS_ADR}): egressPermitted=true rejected fail-closed`);
   }
@@ -77,153 +102,180 @@ export function assertGreenCrossSafe(params: Record<string, unknown>): void {
     if (FORBIDDEN_CREDENTIAL_KEYS.has(k.toLowerCase())) {
       throw new Error(`Credential Cards violation (${CREDENTIAL_CARDS_ADR}): forbidden key "${k}"`);
     }
-    if (typeof v === "string") {
-      for (const re of SECRET_PATTERNS) {
-        if (re.test(v)) {
-          throw new Error(`Credential Cards violation (${CREDENTIAL_CARDS_ADR}): secret pattern in "${k}"`);
-        }
-      }
+    if (typeof v === "string" && SECRET_PATTERNS.some((re) => re.test(v))) {
+      throw new Error(`Credential Cards violation (${CREDENTIAL_CARDS_ADR}): secret pattern in "${k}"`);
     }
   }
 }
 
-export function createDomainOsdkRuntime() {
-  const stores = new Map<string, Map<string, Record<string, unknown>>>();
-  for (const objectType of Object.keys(OBJECT_TYPE_PRIMARY_KEYS)) {
-    stores.set(objectType, new Map());
+function checkProp(name: string, prop: PropSpec, value: unknown): string | undefined {
+  switch (prop.kind) {
+    case "string":
+      if (typeof value !== "string") return `${name} must be a string`;
+      if (prop.required && !value.trim()) return `${name} must not be empty`;
+      if (prop.enum && !prop.enum.includes(value)) return `${name} must be one of ${prop.enum.join(", ")}`;
+      if (prop.maxLength !== undefined && value.length > prop.maxLength) return `${name} exceeds ${prop.maxLength} characters`;
+      if (prop.pattern !== undefined && !new RegExp(prop.pattern, "u").test(value)) return `${name} has an invalid format`;
+      return undefined;
+    case "integer":
+    case "double":
+      if (typeof value !== "number" || !Number.isFinite(value)) return `${name} must be a number`;
+      if (prop.kind === "integer" && !Number.isInteger(value)) return `${name} must be an integer`;
+      if (prop.min !== undefined && value < prop.min) return `${name} must be >= ${prop.min}`;
+      if (prop.max !== undefined && value > prop.max) return `${name} must be <= ${prop.max}`;
+      return undefined;
+    case "boolean":
+      return typeof value === "boolean" ? undefined : `${name} must be a boolean`;
+    case "timestamp":
+      return typeof value === "string" && ISO_TIMESTAMP.test(value) && Number.isFinite(Date.parse(value))
+        ? undefined
+        : `${name} must be an ISO-8601 UTC timestamp`;
   }
+}
+
+export function createOntologyRuntime(spec: OntologySpec, options: RuntimeOptions = {}) {
+  const now = options.now ?? (() => new Date().toISOString());
+  const objectSpecs = new Map<string, ObjectSpec>(spec.objects.map((o) => [o.apiName, o]));
+  const actionSpecs = new Map<string, ActionSpec>(spec.actions.map((a) => [a.apiName, a]));
+  const stores = new Map<string, Map<string, Row>>(spec.objects.map((o) => [o.apiName, new Map()]));
   const receipts: ActionReceipt[] = [];
 
-  const localClient: Client = createClient("http://127.0.0.1:0", $ontologyRid, async () => "local-inprocess");
+  const get = (objectType: string, pk: string) => stores.get(objectType)?.get(pk);
+  const list = (objectType: string) => Array.from(stores.get(objectType)?.values() ?? []);
 
-  function executeAction(
-    actionApiName: ActionApiName,
-    mode: ExecutionMode,
-    params: Record<string, unknown>,
-  ): OsdkActionResult {
-    const binding = ACTION_BINDINGS[actionApiName];
-    if (!binding) {
-      return { ok: false, reason: `Unknown action: ${String(actionApiName)}` };
-    }
+  function admit(actionApiName: string, params: Readonly<Row>, opts: ExecuteOptions, at: string) {
+    const action = actionSpecs.get(actionApiName);
+    if (!action) return { ok: false as const, reason: `Unknown action: ${actionApiName}` };
+    const object = objectSpecs.get(action.objectType);
+    if (!object) return { ok: false as const, reason: `Unregistered objectType: ${action.objectType}` };
     try {
       assertGreenCrossSafe(params);
     } catch (err) {
-      return { ok: false, reason: err instanceof Error ? err.message : String(err) };
+      return { ok: false as const, reason: err instanceof Error ? err.message : String(err) };
     }
-    const pkVal = params[binding.primaryKey];
-    if (typeof pkVal !== "string" || !pkVal.trim()) {
-      return { ok: false, reason: `Missing required primary key "${binding.primaryKey}"` };
+    const pk = params[object.primaryKey];
+    if (typeof pk !== "string" || !pk.trim()) {
+      return { ok: false as const, reason: `Missing required primary key "${object.primaryKey}"` };
     }
-    const expectedDigest = computeValidationDigest(params);
-    if (typeof params.validationDigest === "string" && params.validationDigest.length > 0 && params.validationDigest !== expectedDigest) {
-      return { ok: false, reason: "Validation digest mismatch between VALIDATE_ONLY and execute payload" };
+    const allowed = new Set<string>([object.primaryKey, ...(action.kind === "delete" ? [] : (action.params ?? []))]);
+    for (const key of Object.keys(params)) {
+      if (!allowed.has(key)) return { ok: false as const, reason: `Unexpected parameter "${key}" for ${actionApiName}` };
     }
+    for (const name of action.requiredParams ?? []) {
+      if (params[name] === undefined || params[name] === null) {
+        return { ok: false as const, reason: `Missing required parameter "${name}"` };
+      }
+    }
+    for (const [name, value] of Object.entries(params)) {
+      if (value === undefined || value === null) continue;
+      const prop = object.properties[name];
+      const problem = prop ? checkProp(name, prop, value) : `Unknown property "${name}"`;
+      if (problem) return { ok: false as const, reason: problem };
+    }
+    const exists = stores.get(object.apiName)?.has(pk) ?? false;
+    if (action.kind === "create" && exists) return { ok: false as const, reason: `Duplicate ${object.apiName} primary key: ${pk}` };
+    if (action.kind !== "create" && !exists) return { ok: false as const, reason: `${object.apiName} not found: ${pk}` };
+    if (action.kind === "modify" && Object.keys(params).length < 2) {
+      return { ok: false as const, reason: `${actionApiName} changes nothing` };
+    }
+    const ctx: ActionContext = { now: at, get, list };
+    const domainProblem = action.validate?.(params, ctx);
+    if (domainProblem) return { ok: false as const, reason: domainProblem };
+    const profile = typeof action.consent === "function" ? action.consent(params) : action.consent;
+    let consentScope: ConsentScope = "none";
+    if (profile) {
+      const consent = checkConsent(profile, opts.consent, at);
+      if (!consent.ok) return { ok: false as const, reason: consent.reason };
+      consentScope = consent.required;
+    }
+    return { ok: true as const, action, object, pk, consentScope };
+  }
 
-    const store = stores.get(binding.objectType);
-    if (!store) {
-      return { ok: false, reason: `Unregistered objectType store: ${binding.objectType}` };
-    }
-    if (store.has(pkVal)) {
-      return { ok: false, reason: `Duplicate ${binding.objectType} primary key: ${pkVal}` };
-    }
+  function validateOnly(actionApiName: string, params: Readonly<Row>, opts: ExecuteOptions = {}): OsdkActionResult {
+    const admitted = admit(actionApiName, params, opts, now());
+    if (!admitted.ok) return admitted;
+    return { ok: true, validationDigest: computeValidationDigest(actionApiName, params) };
+  }
 
+  function execute(actionApiName: string, params: Readonly<Row>, opts: ExecuteOptions = {}): OsdkActionResult {
+    const at = now();
+    const admitted = admit(actionApiName, params, opts, at);
+    if (!admitted.ok) return admitted;
+    const digest = computeValidationDigest(actionApiName, params);
+    if (opts.validationDigest !== digest) {
+      return { ok: false, reason: "Validation digest missing or mismatched: run VALIDATE_ONLY with the same payload first" };
+    }
+    const { action, object, pk, consentScope } = admitted;
+    const store = stores.get(object.apiName)!;
+    let record: Row | undefined;
+    if (action.kind === "delete") {
+      record = store.get(pk);
+      store.delete(pk);
+    } else {
+      const previous = store.get(pk) ?? {};
+      record = { ...previous, ...params };
+      if ("createdAt" in object.properties && record.createdAt === undefined) record.createdAt = at;
+      if ("updatedAt" in object.properties) record.updatedAt = at;
+      store.set(pk, record);
+    }
+    const tx: Transaction = {
+      now: at,
+      get,
+      list,
+      put(objectType, row) {
+        const o = objectSpecs.get(objectType);
+        if (!o) throw new Error(`Effect wrote unknown objectType ${objectType}`);
+        stores.get(objectType)!.set(String(row[o.primaryKey]), row);
+      },
+      remove(objectType, key) {
+        stores.get(objectType)?.delete(key);
+      },
+    };
+    options.effects?.[actionApiName]?.(params, tx, record);
     const receipt: ActionReceipt = {
       actionApiName,
-      objectType: binding.objectType,
-      primaryKeyValue: pkVal,
-      executionMode: mode,
-      validationDigest: expectedDigest,
+      kind: action.kind,
+      objectType: object.apiName,
+      primaryKeyValue: pk,
+      executionMode: "VALIDATE_AND_EXECUTE",
+      validationDigest: digest,
+      consentScope,
       egressPermitted: false,
-      recordedAt: new Date().toISOString(),
+      proposalOnly: true,
+      recordedAt: at,
     };
-
-    if (mode === "VALIDATE_ONLY") {
-      return { ok: true, receipt };
-    }
-
-    const record: Record<string, unknown> = {
-      ...params,
-      __apiName: binding.objectType,
-      __primaryKey: pkVal,
-      egressPermitted: false,
-      executionMode: mode,
-      validationDigest: expectedDigest,
-      governanceStatus: "recorded",
-      updatedAt: receipt.recordedAt,
-    };
-    store.set(pkVal, record);
     receipts.push(receipt);
-    return { ok: true, receipt, record };
+    return { ok: true, validationDigest: digest, receipt, record };
   }
 
-  function listObjects(objectType: string): Array<Record<string, unknown>> {
-    return Array.from(stores.get(objectType)?.values() ?? []);
+  /** Convenience: VALIDATE_ONLY then VALIDATE_AND_EXECUTE with the same payload. */
+  function run(actionApiName: string, params: Readonly<Row>, opts: Omit<ExecuteOptions, "validationDigest"> = {}) {
+    const dry = validateOnly(actionApiName, params, opts);
+    if (!dry.ok) return dry;
+    return execute(actionApiName, params, { ...opts, validationDigest: dry.validationDigest });
   }
 
-  return {
-    repo: REPO_FULL_NAME,
-    ontologyRid: ONTOLOGY_RID,
-    sdkOntologyRid: $ontologyRid,
-    namespace: ONTOLOGY_NAMESPACE,
-    ontologyApiName: ONTOLOGY_API_NAME,
-    reservedYataversePort: RESERVED_YATAVERSE_PORT,
-    client: localClient,
-    executeAction,
-    listObjects,
-    getReceipts: () => [...receipts],
-  };
+  /** Plain copy of every stored row, keyed by object type (for on-device persistence). */
+  function snapshot(): Record<string, Row[]> {
+    return Object.fromEntries([...stores].map(([type, rows]) => [type, [...rows.values()].map((r) => ({ ...r }))]));
+  }
+
+  /** Replaces the stores with a snapshot; unknown types or rows without a primary key fail closed. */
+  function restore(data: Readonly<Record<string, readonly Row[]>>): void {
+    const next = new Map<string, Map<string, Row>>(spec.objects.map((o) => [o.apiName, new Map()]));
+    for (const [type, rows] of Object.entries(data)) {
+      const o = objectSpecs.get(type);
+      if (!o || !Array.isArray(rows)) throw new Error(`Snapshot holds unknown objectType ${type}`);
+      for (const row of rows) {
+        const pk = row?.[o.primaryKey];
+        if (typeof pk !== "string" || !pk) throw new Error(`Snapshot row of ${type} has no primary key`);
+        next.get(type)!.set(pk, { ...row });
+      }
+    }
+    for (const [type, rows] of next) stores.set(type, rows);
+  }
+
+  return { spec, validateOnly, execute, run, get, list, snapshot, restore, getReceipts: () => [...receipts] };
 }
 
-export function getSchemaSummary() {
-  const ontPath = join(osdkDir, "ontology.json");
-  const raw = JSON.parse(readFileSync(ontPath, "utf8")) as {
-    ontology?: {
-      objectTypes?: Record<string, unknown>;
-      actionTypes?: Record<string, unknown>;
-      linkTypes?: Record<string, unknown>;
-      interfaceTypes?: Record<string, unknown>;
-    };
-    importedOntology?: {
-      objectTypes?: Record<string, unknown>;
-      interfaceTypes?: Record<string, unknown>;
-    };
-  };
-  const ont = raw.ontology ?? {};
-  const imp = raw.importedOntology ?? {};
-  const linkEntries = Object.values(ont.linkTypes ?? {}) as Array<{
-    linkType?: {
-      definition?: {
-        oneToMany?: {
-          objectTypeRidOneSide?: string;
-          objectTypeRidManySide?: string;
-        };
-      };
-    };
-  }>;
-  const crossLinks = linkEntries
-    .filter((entry) => {
-      const oneObj = entry?.linkType?.definition?.oneToMany?.objectTypeRidOneSide ?? "";
-      const manyObj = entry?.linkType?.definition?.oneToMany?.objectTypeRidManySide ?? "";
-      return /^(gov|oac)./.test(oneObj) || /^(gov|oac)./.test(manyObj);
-    })
-    .map((entry) => entry?.linkType?.definition?.oneToMany?.objectTypeRidOneSide ?? "");
-  const kotobaOacPath = join(osdkDir, "ontology.oac.kotoba");
-  const docsManifestPath = join(osdkDir, "docs-manifest.oac.kotoba");
-  return {
-    repo: REPO_FULL_NAME,
-    ontologyRid: ONTOLOGY_RID,
-    ontologyNamespace: ONTOLOGY_NAMESPACE,
-    ontologyApiName: ONTOLOGY_API_NAME,
-    objectTypes: Object.keys(ont.objectTypes ?? {}),
-    actionTypes: Object.keys(ont.actionTypes ?? {}),
-    linkTypes: Object.keys(ont.linkTypes ?? {}),
-    interfaceTypes: Object.keys(ont.interfaceTypes ?? {}),
-    importedInterfaceTypes: Object.keys(imp.interfaceTypes ?? {}),
-    importedObjectTypes: Object.keys(imp.objectTypes ?? {}),
-    crossOntologyLinks: crossLinks,
-    kotobaOacPresent: existsSync(kotobaOacPath),
-    docsManifestPresent: existsSync(docsManifestPath),
-    adrs: { greenCross: GREEN_CROSS_ADR, credentialCards: CREDENTIAL_CARDS_ADR },
-    reservedYataversePort: RESERVED_YATAVERSE_PORT,
-  };
-}
+export type OntologyRuntime = ReturnType<typeof createOntologyRuntime>;

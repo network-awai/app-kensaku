@@ -2,17 +2,44 @@
 // recorded by the `run-query` action, per-source filtering (Function `search`).
 // Tapping a result opens the app that owns it.
 import { useOsdkFunction, useOsdkObject, useOsdkObjects } from "@osdk/react";
+import { ActionButton, SkeletonBar } from "@osdk/react-components/primitives";
+import { Button, Card, Container, Heading, SearchField, Stack, Status } from "@awai/ui/react";
 import { useEffect, useId, useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Document, SearchHistoryEntry, SearchResult, deleteSearchQuery, runQuery, search, suggestions } from "@kensaku/osdk";
 import { useAwai } from "../ui/AwaiContext.js";
+import { searchThroughCanonicalConsent } from "../consent.js";
 import { SCOPE_LABELS, SOURCE_LABELS, openTargetFor, type DocumentLike } from "../ui/sources.js";
 import { newId, useRunAction } from "../ui/useRunAction.js";
 
 const FILTERS = ["", "otegamiMessage", "hozonFile", "memoNote", "renrakusakiPerson", "web"] as const;
+export type ScreenState = "loading" | "empty" | "denied" | "error" | "stale" | "unknown";
+
+const STATE_COPY: Record<ScreenState, { title: string; detail: string }> = {
+  loading: { title: "検索結果を読み込んでいます。", detail: "読み込みが終わるまで、件数や結果は表示しません。" },
+  empty: { title: "まだ検索結果はありません。", detail: "言葉を入れて検索すると、ここに結果が表示されます。" },
+  denied: { title: "検索結果を表示できません。", detail: "この端末では、検索結果を見る許可がありません。" },
+  error: { title: "検索結果を読み込めませんでした。", detail: "通信をやり直してください。" },
+  stale: { title: "検索結果が古い可能性があります。", detail: "読み込み済みの内容は残していますが、最新とは確認できません。" },
+  unknown: { title: "検索結果の状態を確認できません。", detail: "値が未確認のため、件数や内容を表示しません。" },
+};
+
+function stateFromError(error: unknown): ScreenState {
+  const status = (error as { status?: number; code?: string } | null)?.status;
+  const code = (error as { code?: string } | null)?.code;
+  if (status === 401 || status === 403 || code === "PERMISSION_DENIED" || code === "DENIED") return "denied";
+  if (status === 503 || status === 504 || code === "STALE") return "stale";
+  if (status === 502 || code === "UNKNOWN") return "unknown";
+  return "error";
+}
 
 export interface SearchRequest {
   readonly text: string;
   readonly nonce: number;
+}
+
+export interface SearchScreenProps {
+  readonly request?: SearchRequest;
+  readonly forcedState?: ScreenState;
 }
 
 function useDebounced<T>(value: T, ms: number): T {
@@ -24,8 +51,32 @@ function useDebounced<T>(value: T, ms: number): T {
   return v;
 }
 
-export function SearchScreen({ request }: { request?: SearchRequest }) {
-  const { setStatus } = useAwai();
+export function SearchScreen({ request, forcedState }: SearchScreenProps) {
+  if (forcedState) return <SearchStateView state={forcedState} />;
+  return <SearchWorkspace request={request} />;
+}
+
+function SearchStateView({ state }: { state: ScreenState }) {
+  const copy = STATE_COPY[state];
+  return (
+    <Container className="search-shell" data-state={state}>
+      <Stack>
+        <Heading level={1}>検索</Heading>
+        <Status>{state}</Status>
+        <Card>
+          <Heading level={2}>{copy.title}</Heading>
+          <p>{copy.detail}</p>
+          {state === "loading" ? <SkeletonBar width="72%" height={16} /> : null}
+          {state === "error" ? <Button onClick={() => window.location.reload()}>再読み込み</Button> : null}
+          {state === "empty" ? <Button onClick={() => window.location.reload()}>検索を始める</Button> : null}
+        </Card>
+      </Stack>
+    </Container>
+  );
+}
+
+function SearchWorkspace({ request }: { request?: SearchRequest }) {
+  const { engine, setStatus } = useAwai();
   const [text, setText] = useState("");
   const [scope, setScope] = useState<string>("apps");
   const [filter, setFilter] = useState<string>("");
@@ -52,17 +103,28 @@ export function SearchScreen({ request }: { request?: SearchRequest }) {
     setOpen(false);
     setError(null);
     const id = newId("q");
-    const outcome = await runQueryAction.run(
-      { queryId: id, queryText: q, scope: nextScope, pageSize: 20, language: "ja" },
-      {
-        title: "ウェブでも検索します",
-        detail: `「${q}」をウェブ検索に送って結果を取りに行きます。アプリと端末の中だけを探すときは「アプリ」か「この端末」を選んでください。`,
-        recipients: ["ウェブ検索"],
-        purpose: "web-search",
-      },
-    );
+    const params = { queryId: id, queryText: q, scope: nextScope, pageSize: 20, language: "ja" };
+    let outcome = await runQueryAction.run(params);
+    if (!outcome.ok && nextScope === "web") {
+      const refused = outcome.message?.includes("KOTOBA-164") || outcome.message?.includes("同意");
+      if (refused) {
+        let approved = false;
+        try {
+          await searchThroughCanonicalConsent(q, async ({ queryText }) => {
+            if (queryText !== q) throw new Error("検索する言葉が変わりました。");
+            engine.grantConsent("run-query", { scope: "explicit", purpose: "web-search", recipients: ["web"] });
+            approved = true;
+            return { approved: true };
+          });
+        } catch {
+          approved = false;
+        }
+        if (approved) outcome = await runQueryAction.run(params);
+        else outcome = { ok: false, cancelled: true, message: "何も送っていません。" };
+      }
+    }
     if (!outcome.ok) {
-      setError(outcome.message ?? null);
+      setError(outcome.message?.includes("KOTOBA-164") ? "ウェブ検索の同意が得られませんでした。何も送っていません。" : outcome.message ?? null);
       return;
     }
     setFilter("");
@@ -109,40 +171,29 @@ export function SearchScreen({ request }: { request?: SearchRequest }) {
 
   return (
     <section className="awai-stack" aria-labelledby="search-title">
-      <h1 id="search-title" className="awai-heading awai-sr-only">
-        検索
-      </h1>
+      <Heading level={1} className="awai-sr-only">検索</Heading>
       <form role="search" onSubmit={onSubmit} className="app-search-form">
-        <div className="awai-search">
-          <img className="awai-icon" src="./awai-ui/ui-assets/search.svg" alt="" aria-hidden="true" />
-          <label htmlFor="q" className="awai-sr-only">
-            検索する言葉
-          </label>
-          <input
-            id="q"
-            type="search"
-            role="combobox"
-            aria-expanded={open && options.length > 0}
-            aria-controls={listId}
-            aria-autocomplete="list"
-            aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-            autoComplete="off"
-            enterKeyHint="search"
-            placeholder="メール、ファイル、メモ、連絡先を検索"
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-              setOpen(true);
-              setActive(-1);
-            }}
-            onKeyDown={onKeyDown}
-          />
-          {text ? (
-            <button type="button" className="awai-button awai-button--text app-compact" onClick={() => setText("")} aria-label="入力を消す">
-              ×
-            </button>
-          ) : null}
-        </div>
+        <SearchField
+          id="q"
+          label="検索する言葉"
+          iconSrc="./awai-ui/ui-assets/search.svg"
+          placeholder="メール、ファイル、メモ、連絡先を検索"
+          value={text}
+          role="combobox"
+          aria-expanded={open && options.length > 0}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
+          autoComplete="off"
+          enterKeyHint="search"
+          onInput={(e) => {
+            setText((e.target as HTMLInputElement).value);
+            setOpen(true);
+            setActive(-1);
+          }}
+          onKeyDown={onKeyDown}
+        />
+        {text ? <Button variant="text" className="app-compact" onClick={() => setText("")} aria-label="入力を消す">×</Button> : null}
         {open && options.length > 0 ? (
           <ul id={listId} role="listbox" aria-label="候補" className="app-suggestions awai-card">
             {options.map((o, i) => (
@@ -172,9 +223,9 @@ export function SearchScreen({ request }: { request?: SearchRequest }) {
             </label>
           ))}
         </fieldset>
-        <button type="submit" className="awai-button awai-button--primary" aria-busy={runQueryAction.isPending}>
+        <ActionButton type="submit" variant="primary" aria-busy={runQueryAction.isPending} disabled={runQueryAction.isPending}>
           検索する
-        </button>
+        </ActionButton>
       </form>
       {error ? (
         <p role="alert" className="awai-error">
@@ -184,7 +235,7 @@ export function SearchScreen({ request }: { request?: SearchRequest }) {
       {queryId ? (
         <Results queryId={queryId} queryText={submitted} filter={filter} setFilter={setFilter} onForget={forget} />
       ) : (
-        <p className="awai-muted">言葉を入れて検索すると、メール・ファイル・メモ・連絡先をまとめて探します。</p>
+        <Status className="awai-muted">言葉を入れて検索すると、メール・ファイル・メモ・連絡先をまとめて探します。</Status>
       )}
     </section>
   );
@@ -205,22 +256,22 @@ function Results({ queryId, queryText, filter, setFilter, onForget }: { queryId:
         <h2 id="results-title" className="awai-heading">
           「{queryText}」の結果
         </h2>
-        <button type="button" className="awai-button awai-button--text app-compact" onClick={onForget}>
+        <Button variant="text" className="app-compact" onClick={onForget}>
           この検索を削除
-        </button>
+        </Button>
       </div>
       <div className="app-chips" role="group" aria-label="種類でしぼる">
         {FILTERS.map((f) => (
-          <button key={f || "all"} type="button" className="app-chip" aria-pressed={filter === f} data-checked={filter === f} onClick={() => setFilter(f)}>
+          <Button key={f || "all"} variant="tonal" className="app-chip" aria-pressed={filter === f} data-checked={filter === f} onClick={() => setFilter(f)}>
             {f ? SOURCE_LABELS[f] : "すべて"}
-          </button>
+          </Button>
         ))}
       </div>
       {filter === "" ? (
         results.isLoading && rows.length === 0 ? (
-          <p className="awai-muted">探しています…</p>
+          <Status className="awai-muted">探しています…</Status>
         ) : rows.length === 0 ? (
-          <p>見つかりませんでした。別の言葉で試してください。</p>
+          <Status>見つかりませんでした。別の言葉で試してください。</Status>
         ) : (
           <ol className="app-list" aria-label="検索結果">
             {rows.map((r) => (
@@ -229,7 +280,7 @@ function Results({ queryId, queryText, filter, setFilter, onForget }: { queryId:
           </ol>
         )
       ) : (filtered.data ?? []).length === 0 ? (
-        <p>{SOURCE_LABELS[filter]}には見つかりませんでした。</p>
+          <Status>{SOURCE_LABELS[filter]}には見つかりませんでした。</Status>
       ) : (
         <ol className="app-list" aria-label={`${SOURCE_LABELS[filter]}の結果`}>
           {(filtered.data ?? []).map((hit) => (

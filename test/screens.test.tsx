@@ -1,7 +1,11 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { renderApp } from "./harness.js";
+
+afterEach(() => {
+  for (const dialog of document.querySelectorAll(".kotoba-client-consent")) dialog.remove();
+});
 
 async function searchFor(text: string) {
   const user = userEvent.setup();
@@ -48,12 +52,15 @@ describe("検索 screen", () => {
     await user.click(await screen.findByRole("radio", { name: "ウェブ" }));
     await user.type(screen.getByRole("combobox", { name: "検索する言葉" }), "旅行");
     await user.click(screen.getByRole("button", { name: "検索する" }));
-    const dialog = await screen.findByRole("alertdialog", { name: "ウェブでも検索します" });
-    await user.click(within(dialog).getByRole("button", { name: "やめる" }));
+    const dialog = await screen.findByRole("dialog", { name: "外部への送信の確認" });
+    await user.click(within(dialog).getByRole("button", { name: "許可しない" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("何も送っていません");
     expect(engine.runtime.list("SearchQuery").length, "SearchQuery").toBe(0);
     await user.click(screen.getByRole("button", { name: "検索する" }));
-    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "同意して続ける" }));
+    const second = await screen.findByRole("dialog", { name: "外部への送信の確認" });
+    const allow = within(second).getByRole("button", { name: "許可する" });
+    await waitFor(() => expect(allow).toBeEnabled(), { timeout: 2_000 });
+    await user.click(allow);
     const results = await screen.findByRole("list", { name: "検索結果" });
     expect(await within(results).findByRole("button", { name: /旅行の持ち物リスト（ウェブ）を開く/ })).toBeInTheDocument();
     const receipt = engine.runtime.getReceipts().find((r) => r.actionApiName === "run-query");

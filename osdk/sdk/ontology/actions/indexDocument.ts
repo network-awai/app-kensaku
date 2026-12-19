@@ -11,169 +11,145 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace indexDocument {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    canonicalTargetId: {
-      displayName: 'CanonicalTargetId';
+    contentHash: {
+      displayName: 'contentHash';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    contentHash: {
-      displayName: 'ContentHash';
+    contentUpdatedAt: {
+      displayName: 'contentUpdatedAt';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    createdAt: {
-      displayName: 'CreatedAt';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
     documentId: {
-      displayName: 'DocumentId';
+      displayName: 'documentId';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    egressPermitted: {
-      displayName: 'EgressPermitted';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    executionMode: {
-      displayName: 'ExecutionMode';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    governanceStatus: {
-      displayName: 'GovernanceStatus';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    indexedAt: {
-      displayName: 'IndexedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     indexId: {
-      displayName: 'IndexId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    isIndexed: {
-      displayName: 'IsIndexed';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    ontologyVerificationState: {
-      displayName: 'OntologyVerificationState';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    queryId: {
-      displayName: 'QueryId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    repositoryAnchorId: {
-      displayName: 'RepositoryAnchorId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    signalId: {
-      displayName: 'SignalId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    sourceUri: {
-      displayName: 'SourceUri';
+      displayName: 'indexId';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    language: {
+      displayName: 'language';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    mimeType: {
+      displayName: 'mimeType';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    snippet: {
+      displayName: 'snippet';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceFileId: {
+      displayName: 'sourceFileId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceId: {
+      displayName: 'sourceId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    sourceKind: {
+      displayName: 'sourceKind';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    sourceMessageId: {
+      displayName: 'sourceMessageId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceNoteId: {
+      displayName: 'sourceNoteId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceObjectPrimaryKey: {
+      displayName: 'sourceObjectPrimaryKey';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourcePersonId: {
+      displayName: 'sourcePersonId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     title: {
-      displayName: 'Title';
+      displayName: 'title';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    updatedAt: {
-      displayName: 'UpdatedAt';
+    url: {
+      displayName: 'url';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
-    };
-    validationDigest: {
-      displayName: 'ValidationDigest';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
-    };
-    wordCount: {
-      displayName: 'WordCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
   };
 
   /**
-   * Indexes a document into the active search index, computing embeddings and updating the content hash.
+   * Adds a web page or a sibling-app object (by reference) to an index.
    */
   export interface Params {
-    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly contentHash?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly contentHash: ActionParam.PrimitiveType<'string'>;
-
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly contentUpdatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly documentId: ActionParam.PrimitiveType<'string'>;
 
-    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+    readonly indexId: ActionParam.PrimitiveType<'string'>;
 
-    readonly executionMode: ActionParam.PrimitiveType<'string'>;
+    readonly language?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+    readonly mimeType?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly indexedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly snippet?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly indexId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly sourceFileId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly isIndexed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly sourceId: ActionParam.PrimitiveType<'string'>;
 
-    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+    readonly sourceKind: ActionParam.PrimitiveType<'string'>;
 
-    readonly queryId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly sourceMessageId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly sourceNoteId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly signalId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly sourceObjectPrimaryKey?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceUri: ActionParam.PrimitiveType<'string'>;
+    readonly sourcePersonId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly title: ActionParam.PrimitiveType<'string'>;
 
-    readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly wordCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly url?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Indexes a document into the active search index, computing embeddings and updating the content hash.
+     * Adds a web page or a sibling-app object (by reference) to an index.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: indexDocument.Params,
@@ -188,36 +164,33 @@ export namespace indexDocument {
 }
 
 /**
- * Indexes a document into the active search index, computing embeddings and updating the content hash.
+ * Adds a web page or a sibling-app object (by reference) to an index.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
- * @param {ActionParam.PrimitiveType<"string">} contentHash
- * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} [contentHash]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [contentUpdatedAt]
  * @param {ActionParam.PrimitiveType<"string">} documentId
- * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [indexedAt]
- * @param {ActionParam.PrimitiveType<"string">} [indexId]
- * @param {ActionParam.PrimitiveType<"boolean">} [isIndexed]
- * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
- * @param {ActionParam.PrimitiveType<"string">} [queryId]
- * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
- * @param {ActionParam.PrimitiveType<"string">} [signalId]
- * @param {ActionParam.PrimitiveType<"string">} sourceUri
+ * @param {ActionParam.PrimitiveType<"string">} indexId
+ * @param {ActionParam.PrimitiveType<"string">} [language]
+ * @param {ActionParam.PrimitiveType<"string">} [mimeType]
+ * @param {ActionParam.PrimitiveType<"string">} [snippet]
+ * @param {ActionParam.PrimitiveType<"string">} [sourceFileId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceId
+ * @param {ActionParam.PrimitiveType<"string">} sourceKind
+ * @param {ActionParam.PrimitiveType<"string">} [sourceMessageId]
+ * @param {ActionParam.PrimitiveType<"string">} [sourceNoteId]
+ * @param {ActionParam.PrimitiveType<"string">} [sourceObjectPrimaryKey]
+ * @param {ActionParam.PrimitiveType<"string">} [sourcePersonId]
  * @param {ActionParam.PrimitiveType<"string">} title
- * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
- * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} [wordCount]
+ * @param {ActionParam.PrimitiveType<"string">} [url]
  */
 export interface indexDocument extends ActionDefinition<indexDocument.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'indexDocument';
-    description: 'Indexes a document into the active search index, computing embeddings and updating the content hash.';
+    description: 'Adds a web page or a sibling-app object (by reference) to an index.';
     displayName: 'Index Document';
     modifiedEntities: {
       Document: {

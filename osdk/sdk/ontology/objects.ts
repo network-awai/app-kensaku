@@ -1,8 +1,15 @@
 export { Document } from './objects/Document.js';
-export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
-export { SekaiShushuDomain } from './objects/SekaiShushuDomain.js';
+export { File } from './objects/File.js';
+export { Message } from './objects/Message.js';
+export { Note } from './objects/Note.js';
+export { Person } from './objects/Person.js';
 export { RankingSignal } from './objects/RankingSignal.js';
+export { ResultPage } from './objects/ResultPage.js';
 export { SearchHistory } from './objects/SearchHistory.js';
+export { SearchHistoryEntry } from './objects/SearchHistoryEntry.js';
 export { SearchIndex } from './objects/SearchIndex.js';
 export { SearchPath } from './objects/SearchPath.js';
 export { SearchQuery } from './objects/SearchQuery.js';
+export { SearchResult } from './objects/SearchResult.js';
+export { SearchSource } from './objects/SearchSource.js';
+export { VectorStore } from './objects/VectorStore.js';

@@ -6,7 +6,7 @@ import { Document, SearchSource, documentsFromSource, registerSearchSource, remo
 import { SOURCE_KINDS } from "../../osdk/ontology-spec.mts";
 import { sourceParams } from "../osdk/kensaku.js";
 import { useAwai } from "../ui/AwaiContext.js";
-import { ConfirmDialog } from "../ui/ConsentDialog.js";
+import { ConfirmDialog } from "../ui/ConfirmDialog.js";
 import { SOURCE_LABELS, openTargetFor, type DocumentLike } from "../ui/sources.js";
 import { newId, nowIso, useRunAction } from "../ui/useRunAction.js";
 

@@ -1,5 +1,7 @@
 import type { Client } from "@osdk/client";
 import { OsdkProvider } from "@osdk/react";
+import { OsdkThemeProvider } from "@osdk/react-components/experimental/theme";
+import { bind_native, Navigation } from "@awai/ui/react";
 import { useEffect, useState, type MouseEvent } from "react";
 import type { LocalOntologyEngine } from "./osdk/localEngine.js";
 import type { ShellHost } from "./osdk/shell.js";
@@ -27,12 +29,15 @@ export interface AppProps {
 }
 
 export function App({ client, engine, shell, initialQuery }: AppProps) {
+  useEffect(() => bind_native(document.documentElement), []);
   return (
-    <OsdkProvider client={client}>
-      <AwaiProvider engine={engine} shell={shell}>
-        <Workspace initialQuery={initialQuery} />
-      </AwaiProvider>
-    </OsdkProvider>
+    <OsdkThemeProvider defaultTheme="system">
+      <OsdkProvider client={client}>
+        <AwaiProvider engine={engine} shell={shell}>
+          <Workspace initialQuery={initialQuery} />
+        </AwaiProvider>
+      </OsdkProvider>
+    </OsdkThemeProvider>
   );
 }
 
@@ -48,10 +53,6 @@ function Workspace({ initialQuery }: { initialQuery?: string }) {
   useEffect(() => {
     document.title = `検索 — ${TABS.find(([t]) => t === tab)?.[1] ?? ""}`;
   }, [tab]);
-  const go = (t: Tab) => (e: MouseEvent) => {
-    e.preventDefault();
-    setTab(t);
-  };
   return (
     <div className="awai-container">
       {engine.loadError ? (
@@ -75,20 +76,17 @@ function Workspace({ initialQuery }: { initialQuery?: string }) {
       <p className="awai-status app-status" role="status" aria-live="polite">
         {status}
       </p>
-      <nav className="awai-navigation" aria-label="画面">
-        <ul>
-          {TABS.map(([t, label]) => (
-            <li key={t}>
-              <a href={`#${t}`} aria-current={tab === t ? "page" : undefined} onClick={go(t)}>
-                <span className="awai-nav-indicator">
-                  <span className="awai-nav-mark" aria-hidden="true" />
-                </span>
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <Navigation
+        label="画面"
+        current={tab}
+        items={TABS.map(([id, label]) => ({ id, label, href: `#${id}` }))}
+        onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+          event.preventDefault();
+          const id = event.currentTarget.getAttribute("href")?.slice(1) as Tab | undefined;
+          if (id) setTab(id);
+        }}
+      />
     </div>
   );
 }
+

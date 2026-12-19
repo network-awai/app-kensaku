@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { Document } from './Document.js';
+import type { RankingSignal } from './RankingSignal.js';
+import type { VectorStore } from './VectorStore.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,117 +19,63 @@ import type {
 
 export namespace SearchIndex {
   export type PropertyKeys =
-    | 'canonicalTargetId'
     | 'createdAt'
     | 'documentCount'
-    | 'egressPermitted'
-    | 'executionMode'
-    | 'governanceStatus'
     | 'indexId'
-    | 'indexName'
-    | 'isLive'
-    | 'lastReindexedAt'
-    | 'ontologyVerificationState'
-    | 'repositoryAnchorId'
+    | 'kind'
+    | 'lastBuiltAt'
+    | 'name'
+    | 'state'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'vectorDimension';
+    | 'vectorStoreId';
 
   export interface Links {
-    readonly indexedDocuments: Document.ObjectSet;
+    readonly documents: Document.ObjectSet;
+    readonly rankingSignals: RankingSignal.ObjectSet;
+    readonly vectorStore: $SingleLinkAccessor<VectorStore>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CanonicalTargetId'
-     */
-    readonly canonicalTargetId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CreatedAt'
+     *   description: When the record was created (UTC).
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
-     *
-     *   display name: 'DocumentCount'
      */
     readonly documentCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
-     *
-     *   display name: 'EgressPermitted'
-     */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ExecutionMode'
-     */
-    readonly executionMode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'GovernanceStatus'
-     */
-    readonly governanceStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'IndexId'
      */
     readonly indexId: $PropType['string'];
     /**
      *   property status: active
-     *
-     *   display name: 'IndexName'
      */
-    readonly indexName: $PropType['string'] | undefined;
+    readonly kind: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     */
+    readonly lastBuiltAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     */
+    readonly name: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     */
+    readonly state: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsLive'
-     */
-    readonly isLive: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LastReindexedAt'
-     */
-    readonly lastReindexedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'OntologyVerificationState'
-     */
-    readonly ontologyVerificationState: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'RepositoryAnchorId'
-     */
-    readonly repositoryAnchorId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'UpdatedAt'
+     *   description: When the record last changed (UTC).
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
-     *
-     *   display name: 'ValidationDigest'
      */
-    readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VectorDimension'
-     */
-    readonly vectorDimension: $PropType['integer'] | undefined;
+    readonly vectorStoreId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -158,22 +106,20 @@ export interface SearchIndex extends $ObjectTypeDefinition {
     strictProps: SearchIndex.StrictProps;
     requiredProps: 'indexId';
     apiName: 'SearchIndex';
-    description: 'A configured search index that maps documents to searchable representations.';
-    displayName: 'Search Index';
+    description: 'A searchable index of documents (lexical, vector or hybrid).';
+    displayName: 'Index';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {
-      'gov.DomainGovernedArtifact': {};
-    };
-    inverseInterfaceMap: {
-      'gov.DomainGovernedArtifact': {};
-    };
+    interfaceMap: {};
+    inverseInterfaceMap: {};
     links: {
-      indexedDocuments: $ObjectMetadata.Link<Document, true>;
+      documents: $ObjectMetadata.Link<Document, true>;
+      rankingSignals: $ObjectMetadata.Link<RankingSignal, true>;
+      vectorStore: $ObjectMetadata.Link<VectorStore, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'indexId';
@@ -182,97 +128,47 @@ export interface SearchIndex extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CanonicalTargetId'
-       */
-      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CreatedAt'
+       *   description: When the record was created (UTC).
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'DocumentCount'
        */
       documentCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'EgressPermitted'
-       */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ExecutionMode'
-       */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'GovernanceStatus'
-       */
-      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'IndexId'
        */
       indexId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'IndexName'
        */
-      indexName: $PropertyDef<'string', 'nullable', 'single'>;
+      kind: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       */
+      lastBuiltAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       */
+      name: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       */
+      state: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsLive'
-       */
-      isLive: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LastReindexedAt'
-       */
-      lastReindexedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'OntologyVerificationState'
-       */
-      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'RepositoryAnchorId'
-       */
-      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'UpdatedAt'
+       *   description: When the record last changed (UTC).
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
-       *
-       *   display name: 'ValidationDigest'
        */
-      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VectorDimension'
-       */
-      vectorDimension: $PropertyDef<'integer', 'nullable', 'single'>;
+      vectorStoreId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.SearchIndex';
     status: 'ACTIVE';
-    titleProperty: 'indexId';
+    titleProperty: 'name';
     type: 'object';
     visibility: undefined;
   };
