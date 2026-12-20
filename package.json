@@ -13,6 +13,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "test": "vitest run",
     "test:osdk": "pnpm --dir osdk run check",
+    "operations:generate": "node operations/generate.mts --write",
+    "operations:check": "node operations/generate.mts --check",
     "tauri": "tauri",
     "build:android": "pnpm run build && tauri android build --apk --debug --target x86_64 aarch64",
     "test:unit": "vitest run"

@@ -2,14 +2,18 @@
 // The app never constructs a second data model: screens use @osdk/react hooks over
 // this generated client, and every mutation is routed through generated actions.
 import { createClient, type Client } from "@osdk/client";
-import metadata from "../../osdk/ontology-metadata.json";
+import metadata from "../../osdk/ontology-metadata.json" with { type: "json" };
 
 export const LOCAL_ORIGIN = "https://ontology.awai.local";
 type Json = Record<string, unknown>;
 type Meta = {
   ontology: { apiName: string; rid: string };
   objectTypes: Record<string, { objectType: { primaryKey: string; properties: Record<string, unknown> } }>;
-  actionTypes: Record<string, { parameters: Record<string, { type: string; required?: boolean }>; objectType?: { apiName?: string } }>;
+  actionTypes: Record<string, {
+    parameters: Record<string, { type: string; required?: boolean }>;
+    objectType?: { apiName?: string };
+    operations?: Array<{ objectTypeApiName?: string; type?: string }>;
+  }>;
 };
 
 const meta = metadata as unknown as Meta;
@@ -81,6 +85,11 @@ export class LocalOsdkEngine {
   isEmpty(): boolean { return Object.values(this.objects).every((store) => Object.keys(store).length === 0); }
   onChange(): () => void { return () => undefined; }
   list(type: string): Json[] { return Object.values(this.objects[type] ?? {}); }
+  /** Synchronous action entry point for the app's local operations bridge. */
+  applyAction(name: string, parameters: Json, mode: "VALIDATE_ONLY" | "VALIDATE_AND_EXECUTE" = "VALIDATE_AND_EXECUTE") {
+    const response = this.apply(name, { parameters, options: { mode } });
+    return { status: response.status, ok: response.ok };
+  }
   private persist(): void {
     this.storage?.setItem(this.storageKey, JSON.stringify({ schema: "awai.ontology.snapshot.v1", objects: this.objects }));
   }
@@ -99,7 +108,11 @@ export class LocalOsdkEngine {
     const validation = { result: "VALID", submissionCriteria: [], parameters: {} };
     this.auditLog.push({ path: `actions/${apiName}/apply`, method: "POST", mode, actionApiName: apiName, result: "VALID" });
     if (mode === "VALIDATE_ONLY") return json({ validation });
-    const type = String(definition.objectType?.apiName ?? "");
+    const type = String(
+      definition.objectType?.apiName
+        ?? definition.operations?.find((operation) => operation.objectTypeApiName)?.objectTypeApiName
+        ?? "",
+    );
     const primaryKey = meta.objectTypes[type]?.objectType.primaryKey ?? "id";
     const key = String(parameters[primaryKey] ?? parameters.objectToModifyParameter ?? parameters.objectToDeleteParameter ?? `${apiName}-${Date.now()}`);
     if (apiName.includes("revoke") || apiName.includes("delete") || apiName.includes("cancel") || apiName.includes("close") || apiName.includes("clear")) {
