@@ -6,11 +6,16 @@ import metadata from "../../osdk/ontology-metadata.json" with { type: "json" };
 
 export const LOCAL_ORIGIN = "https://ontology.awai.local";
 type Json = Record<string, unknown>;
+type ParameterDefinition = {
+  dataType: { type: string };
+  required?: boolean;
+  validation?: { defaultValidation?: { allowedValues?: { type?: string; options?: Array<{ value: unknown }>; otherValuesAllowed?: boolean } } };
+};
 type Meta = {
   ontology: { apiName: string; rid: string };
   objectTypes: Record<string, { objectType: { primaryKey: string; properties: Record<string, unknown> } }>;
   actionTypes: Record<string, {
-    parameters: Record<string, { type: string; required?: boolean }>;
+    parameters: Record<string, ParameterDefinition>;
     objectType?: { apiName?: string };
     operations?: Array<{ objectTypeApiName?: string; type?: string }>;
   }>;
@@ -57,6 +62,26 @@ const actionName = (name: string) => {
   return Object.keys(meta.actionTypes).find((key) => key === name || camel(key) === name) ?? name;
 };
 
+const HAS_TYPE: Record<string, (value: unknown) => boolean> = {
+  string: (value) => typeof value === "string",
+  boolean: (value) => typeof value === "boolean",
+  integer: (value) => Number.isInteger(value) && Math.abs(value as number) <= 0x7fffffff,
+  double: (value) => typeof value === "number" && Number.isFinite(value),
+  timestamp: (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T/.test(value) && !Number.isNaN(Date.parse(value)),
+};
+
+/** Names of the parameters that are missing, have the wrong type or hold a value the ontology does not allow. */
+export function invalidParameters(definitions: Record<string, ParameterDefinition>, parameters: Json): string[] {
+  return Object.entries(definitions).filter(([name, definition]) => {
+    const value = parameters[name];
+    if (value === undefined || value === null) return definition.required === true;
+    // A type this adapter does not know cannot be called valid.
+    if (!HAS_TYPE[definition.dataType.type]?.(value)) return true;
+    const allowed = definition.validation?.defaultValidation?.allowedValues;
+    return allowed?.type === "oneOf" && !allowed.otherValuesAllowed && !allowed.options?.some((option) => option.value === value);
+  }).map(([name]) => name);
+}
+
 export class LocalOsdkEngine {
   readonly ontologyRid = meta.ontology.rid;
   readonly auditLog: Array<{ path: string; method: string; mode?: string; actionApiName?: string; result?: string }> = [];
@@ -88,7 +113,7 @@ export class LocalOsdkEngine {
   /** Synchronous action entry point for the app's local operations bridge. */
   applyAction(name: string, parameters: Json, mode: "VALIDATE_ONLY" | "VALIDATE_AND_EXECUTE" = "VALIDATE_AND_EXECUTE") {
     const response = this.apply(name, { parameters, options: { mode } });
-    return { status: response.status, ok: response.ok };
+    return { status: response.status, ok: response.ok && this.auditLog.at(-1)?.result === "VALID" };
   }
   private persist(): void {
     this.storage?.setItem(this.storageKey, JSON.stringify({ schema: "awai.ontology.snapshot.v1", objects: this.objects }));
@@ -105,9 +130,16 @@ export class LocalOsdkEngine {
     if (!definition) return notFound("ActionTypeNotFound");
     const parameters = (body.parameters ?? {}) as Json;
     const mode = String((body.options as Json | undefined)?.mode ?? "VALIDATE_AND_EXECUTE");
-    const validation = { result: "VALID", submissionCriteria: [], parameters: {} };
-    this.auditLog.push({ path: `actions/${apiName}/apply`, method: "POST", mode, actionApiName: apiName, result: "VALID" });
-    if (mode === "VALIDATE_ONLY") return json({ validation });
+    const invalid = invalidParameters(definition.parameters, parameters);
+    const result = invalid.length === 0 ? "VALID" : "INVALID";
+    const validation = {
+      result,
+      submissionCriteria: invalid.length === 0 ? [] : [{ result, configuredFailureMessage: `入力が足りないか、形式が違います（${invalid.join("、")}）。` }],
+      parameters: Object.fromEntries(invalid.map((name) => [name, { result, evaluatedConstraints: [], required: definition.parameters[name]!.required === true }])),
+    };
+    this.auditLog.push({ path: `actions/${apiName}/apply`, method: "POST", mode, actionApiName: apiName, result });
+    // The client turns an INVALID answer to an execution into an error; nothing is stored.
+    if (mode === "VALIDATE_ONLY" || result === "INVALID") return json({ validation });
     const type = String(
       definition.objectType?.apiName
         ?? definition.operations?.find((operation) => operation.objectTypeApiName)?.objectTypeApiName
@@ -160,6 +192,11 @@ export class LocalOsdkEngine {
       const size = typeof body.pageSize === "number" ? body.pageSize : 1000;
       const page = rows.slice(offset, offset + size);
       return json({ data: page.map((row) => this.wire(result.type, row, body.excludeRid !== true)), nextPageToken: offset + page.length < rows.length ? String(offset + page.length) : undefined, totalCount: String(rows.length) });
+    }
+    // The client reads an action's definition before it applies the action.
+    if (method === "GET" && seg[0] === "actionTypes" && seg.length === 2) {
+      const definition = meta.actionTypes[actionName(seg[1]!)];
+      return definition ? json(definition) : notFound("ActionTypeNotFound");
     }
     if (method === "POST" && seg[0] === "actions" && seg[2] === "apply") return this.apply(seg[1]!, body);
     if (method === "POST" && seg[0] === "queries" && seg[2] === "execute") return this.execute(seg[1]!, body);

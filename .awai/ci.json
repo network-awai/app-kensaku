@@ -17,6 +17,29 @@
       ]
     },
     {
+      "id": "app",
+      "install": [
+        "pnpm install --frozen-lockfile"
+      ],
+      "steps": [
+        {
+          "id": "typecheck",
+          "run": "pnpm run typecheck",
+          "timeoutSec": 600
+        },
+        {
+          "id": "build",
+          "run": "pnpm run build",
+          "timeoutSec": 600
+        },
+        {
+          "id": "test",
+          "run": "pnpm run test",
+          "timeoutSec": 900
+        }
+      ]
+    },
+    {
       "id": "apk",
       "tier": "main",
       "install": [
