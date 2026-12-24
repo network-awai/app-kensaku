@@ -43,18 +43,18 @@
 
 ## Ontology (OSDK)
 
-- `osdk/ontology-spec.mts` is the user ontology (user data only): SearchQuery, Document, SearchIndex, RankingSignal, ResultPage, SearchResult, SearchHistory, SearchHistoryEntry, SearchSource, VectorStore, SearchPath.
-- Sibling-app types (otegami `Message`, hozon `File`, memo `Note`, renrakusaki `Person`) are referenced by api name, never copied.
-- Repository-management types (WasmArtifact, McpComponent, PublicationRecord, MigrationPlan) live in `osdk/repo-meta.spec.mts` under the `repometa.` namespace (`osdk/repo-meta/ontology.json`).
-- Functions (query types) live in `osdk/functions.mts`; the generated SDK carries them as `$Queries`.
-- After editing a spec run `pnpm --dir osdk run generate-sdk`; CI runs `pnpm --dir osdk run check`.
+- `osdk/ontology.mts` is the ontology source. It has six object types: SearchQuery, Document, SearchIndex, RankingSignal, SearchHistory, SearchPath. It links to the shared `gov.RepositoryAnchor` and `oac.SekaiShushuDomain`.
+- Actions: `createSearchQuery`, `defineSearchPath`, `deleteSearchHistory`, `indexDocument`, `updateRankingSignal`. There are no Functions (`$Queries` is empty).
+- `osdk/sdk/`, `osdk/ontology.json`, `osdk/ontology-metadata.json` and `osdk/sdk-manifest.json` are generated. After editing the ontology run `pnpm --dir osdk run generate-sdk`; CI runs `pnpm --dir osdk run check`.
 
 ## App UI (Tauri v3 Android, `network.awai.kensaku`)
 
-- Screens live in `src/screens/` (検索 / 履歴 / 検索する場所 / 設定). They read and write only through the generated SDK (`@kensaku/osdk` → `osdk/sdk`) with `@osdk/react` hooks (`useOsdkObjects`, `useOsdkObject`, `useOsdkFunction`, `useOsdkAction`). No `fetch`, no second data model, no copied types.
-- `src/osdk/localEngine.ts` is the on-device adapter: it answers the Foundry v2 REST subset the client calls, in-process, from `osdk/runtime.mts` + `osdk/ontology-metadata.json`, and persists to `localStorage` (`network.awai.kensaku:ontology`). Unknown routes return 404; there is no network backend.
-- Every action goes VALIDATE_ONLY → VALIDATE_AND_EXECUTE (`src/ui/useRunAction.ts`). Actions whose KOTOBA-164 consent scope is explicit (web search) show the consent dialog first; refusing sends nothing.
-- Results open the source app through the Awai Shell / Android explicit intent (`src/osdk/shell.ts`, `AwaiShellPlugin.kt`, `awai://<app>/<Type>/<pk>`); other apps are never embedded.
+- `src/index.html` loads `src/main.tsx`, which renders `src/App.tsx` and its one screen, `src/KensakuScreen.tsx`. The screen lists SearchQuery objects, filters them and creates new ones with `createSearchQuery`; it does not use the other actions.
+- The screen reads and writes only through the generated SDK (`@kensaku/osdk` → `osdk/sdk`) with `@osdk/react` hooks. No `fetch`, no second data model, no copied types.
+- `src/osdk/generatedEngine.ts` is the on-device adapter: it answers the Foundry v2 REST subset the client calls, in-process, from `osdk/ontology-metadata.json`, and `main.tsx` stores its data in `localStorage` (`network.awai.kensaku.react.v1`). Unknown routes return 404; there is no network backend.
+- Actions go VALIDATE_ONLY → VALIDATE_AND_EXECUTE through `useAction` in `src/awai-osdk/osdk.tsx`. The engine does not check parameters yet: it answers VALID for every known action.
+- `operations/` exposes the same engine and the built screen to the Itonami MCP app. Run `pnpm build` first: the screen is read from `dist/`.
+- Stories are `src/*.stories.tsx`, for the shared awai-os Storybook.
 - Egress is off (Green-Cross): the manifest has no INTERNET permission.
-- Tests: `pnpm test` (component tests per screen against the engine with synthetic data, plus `test/reachability.test.ts`, which fails if any action or Function is not used by the UI). `pnpm --dir osdk run check` stays the ontology gate. CI runs on the Awai-side runner (gad).
+- Checks: `pnpm typecheck` and `pnpm test` cover all of `src` and `test`; do not replace their patterns with a list of files. `test/unit/orphans.test.ts` fails when nothing uses a file in `src`. Awai CI (`.awai/ci.json`) runs `pnpm --dir osdk run check` and the debug APK build, not `pnpm typecheck` or `pnpm test`, so run those yourself.
 - APK: `pnpm build && pnpm tauri android build --apk --debug --target x86_64` (debug signer only, no release signing).

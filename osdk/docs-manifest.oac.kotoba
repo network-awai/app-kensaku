@@ -12,8 +12,8 @@
   (instance :gov/DocumentationArtifact :md/doc-1
     (:md/path "AGENTS.md")
     (:md/role :doc)
-    (:md/bytes 5687)
-    (:md/sha256 "cf9273fe588101d69fcba067c865bd78a259321f73f90093ba8646bb89ab8693"))
+    (:md/bytes 5716)
+    (:md/sha256 "e24c1f8c1aee2af5865bca0f1f044560571ed38c0b3dae48492cee46b5558805"))
 
   (instance :gov/DocumentationArtifact :md/doc-2
     (:md/path "README.md")
