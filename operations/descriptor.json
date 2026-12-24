@@ -6,7 +6,7 @@
   "app": {
     "appId": "network.awai.kensaku",
     "title": "Kensaku",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "A local search workspace. Search queries and indexed documents stay on this device; nothing is sent anywhere."
   },
   "screen": {

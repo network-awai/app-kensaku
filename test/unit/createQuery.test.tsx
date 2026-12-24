@@ -22,7 +22,7 @@ function memoryStorage(initial?: string) {
   };
   return storage;
 }
-async function start(storage: ReturnType<typeof memoryStorage>, state: "empty" | "ready") {
+async function start(storage: ReturnType<typeof memoryStorage>, state: "empty" | "ready" | "error") {
   const engine = new LocalOsdkEngine({ storage, storageKey: KEY });
   render(<App client={engine.createOsdkClient()} engine={engine} />);
   await screen.findByText(state, {}, WAIT);
@@ -36,6 +36,14 @@ async function typeQuery(text: string) {
 }
 const list = () => within(screen.getByRole("heading", { name: "検索結果" }).parentElement!);
 const closed = () => waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), WAIT);
+
+const UNREADABLE = [
+  '{"objects":{"SearchQuery"',
+  '{"schema":"awai.ontology.snapshot.v2","objects":{}}',
+  '{"schema":"awai.ontology.snapshot.v1","items":[]}',
+  '{"schema":"awai.ontology.snapshot.v1","objects":{"SearchQuery":{"q1":"text"}}}',
+  "[]",
+];
 
 describe("recording a search (AWAI-4687)", () => {
   it("stores the search, shows it in the list and keeps it for the next start", async () => {
@@ -66,13 +74,16 @@ describe("recording a search (AWAI-4687)", () => {
     expect(engine.list("SearchQuery").map((row) => row.queryText)).toEqual(["天気"]);
   });
 
-  it("does not overwrite stored data it could not read", async () => {
-    const storage = memoryStorage('{"objects":{"SearchQuery"');
-    const engine = await start(storage, "empty");
+  it.each(UNREADABLE)("says that stored data could not be read and keeps it: %s", async (stored) => {
+    const storage = memoryStorage(stored);
+    const engine = await start(storage, "error");
+    expect(screen.getByRole("alert")).toHaveTextContent("保存内容を読めません。元のデータは保持し、上書きを停止しました。");
+    expect(screen.queryByText("検索はまだありません。")).toBeNull();
     const { dialog, save } = await typeQuery("天気");
     await save();
-    expect(await dialog.findByRole("alert", {}, WAIT)).toHaveTextContent("保存できませんでした。");
-    expect(storage.getItem(KEY)).toBe('{"objects":{"SearchQuery"');
+    expect(await dialog.findByRole("alert", {}, WAIT)).toHaveTextContent("保存内容を読めないため、保存していません。");
+    expect(dialog.getByRole("textbox")).toHaveValue("天気");
+    expect(storage.getItem(KEY)).toBe(stored);
     expect(engine.list("SearchQuery")).toEqual([]);
   });
 });
