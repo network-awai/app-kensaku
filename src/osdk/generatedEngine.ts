@@ -91,6 +91,7 @@ export class LocalOsdkEngine {
     return { status: response.status, ok: response.ok };
   }
   private persist(): void {
+    if (this.loadError) throw new Error(this.loadError); // Writing now would replace the data we could not read.
     this.storage?.setItem(this.storageKey, JSON.stringify({ schema: "awai.ontology.snapshot.v1", objects: this.objects }));
   }
   private wire(type: string, row: Json, includeRid: boolean): Json {
@@ -115,13 +116,21 @@ export class LocalOsdkEngine {
     );
     const primaryKey = meta.objectTypes[type]?.objectType.primaryKey ?? "id";
     const key = String(parameters[primaryKey] ?? parameters.objectToModifyParameter ?? parameters.objectToDeleteParameter ?? `${apiName}-${Date.now()}`);
+    const before = this.objects[type]?.[key];
     if (apiName.includes("revoke") || apiName.includes("delete") || apiName.includes("cancel") || apiName.includes("close") || apiName.includes("clear")) {
       delete this.objects[type]?.[key];
     } else {
       this.objects[type] ??= {};
       this.objects[type]![key] = { ...(this.objects[type]![key] ?? {}), ...parameters, [primaryKey]: key, __apiName: type, __primaryKey: key };
     }
-    this.persist();
+    try {
+      this.persist();
+    } catch {
+      // Not stored: show what storage still holds, so a retry does not leave two copies.
+      if (before) this.objects[type]![key] = before;
+      else delete this.objects[type]?.[key];
+      return json({ errorCode: "INVALID_ARGUMENT", errorName: "NotStored", parameters: {} }, 400);
+    }
     return json({ validation, edits: { type: "edits", edits: [{ type: "modifyObject", objectType: type, primaryKey: key }], addedObjectCount: 0, modifiedObjectsCount: 1, deletedObjectsCount: 0, addedLinksCount: 0, deletedLinksCount: 0, editedObjectTypes: [type] } });
   }
   private execute(queryName: string, body: Json): Response {
@@ -149,6 +158,11 @@ export class LocalOsdkEngine {
     if (method === "GET" && seg[0] === "fullMetadata") return json({ ontology, objectTypes: meta.objectTypes, actionTypes: meta.actionTypes, queryTypes: {}, interfaceTypes: {}, sharedPropertyTypes: {}, valueTypes: {} });
     if (method === "GET" && seg[0] === "objectTypes" && seg.length === 1) return json({ data: Object.keys(meta.objectTypes).map((name) => ({ apiName: name })) });
     if (method === "GET" && seg[0] === "objectTypes" && seg.length === 3 && seg[2] === "fullMetadata") return json(meta.objectTypes[seg[1]!] ?? notFound("ObjectTypeNotFound"));
+    // The client reads the action's metadata before every validate and apply; without it both are refused.
+    if (method === "GET" && seg[0] === "actionTypes" && seg.length === 2) {
+      const action = meta.actionTypes[actionName(seg[1]!)];
+      return action ? json(action) : notFound("ActionTypeNotFound");
+    }
     if (method === "GET" && seg[0] === "objects" && seg.length === 3) {
       const row = this.objects[seg[1]!]?.[seg[2]!];
       return row ? json(this.wire(seg[1]!, row, true)) : notFound("ObjectNotFound");
