@@ -52,11 +52,6 @@ const evaluate = (objects: Record<string, Record<string, Json>>, node?: Json): {
   }
   return { type: "", rows: [] };
 };
-const actionName = (name: string) => {
-  const camel = (value: string) => value.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
-  return Object.keys(meta.actionTypes).find((key) => key === name || camel(key) === name) ?? name;
-};
-
 const SNAPSHOT_SCHEMA = "awai.ontology.snapshot.v1";
 export const STORED_DATA_UNREADABLE = "保存内容を読めないため、保存していません。元のデータはそのまま残っています。";
 const isRecord = (value: unknown): value is Json => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -74,6 +69,11 @@ function parseSnapshot(raw: string): Record<string, Record<string, Json>> {
     return [type, Object.fromEntries(rows) as Record<string, Json>];
   }));
 }
+
+const actionName = (name: string) => {
+  const camel = (value: string) => value.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
+  return Object.keys(meta.actionTypes).find((key) => key === name || camel(key) === name) ?? name;
+};
 
 export class LocalOsdkEngine {
   readonly ontologyRid = meta.ontology.rid;
