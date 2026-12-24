@@ -6,5 +6,5 @@
     "types": ["node", "vitest/globals", "@testing-library/jest-dom"],
     "paths": { "@kensaku/osdk": ["./osdk/sdk/index.ts"], "@awai/ui/react": ["./vendor/awai-ui/react/index.d.ts"] }
   },
-  "include": ["src/App.tsx", "src/main.tsx", "src/KensakuScreen.tsx", "src/KensakuScreen.stories.tsx", "src/KensakuScreenStateCard.stories.tsx", "src/awai-osdk/osdk.tsx", "src/osdk/generatedEngine.ts", "test/unit/KensakuScreen.test.tsx", "test/unit/operations.test.ts", "test/unit/mcp-loader.test.ts", "src/styles/*.css"]
+  "include": ["src/**/*", "test/**/*", "operations/**/*.mts", "scripts/**/*.mts", "vite.config.ts", "vitest.config.ts"]
 }
