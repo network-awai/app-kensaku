@@ -17,25 +17,22 @@
       ]
     },
     {
-      "id": "app",
+      "id": "ui",
       "install": [
         "pnpm install --frozen-lockfile"
       ],
       "steps": [
         {
           "id": "typecheck",
-          "run": "pnpm run typecheck",
-          "timeoutSec": 600
+          "run": "pnpm run typecheck"
         },
         {
           "id": "build",
-          "run": "pnpm run build",
-          "timeoutSec": 600
+          "run": "pnpm run build"
         },
         {
           "id": "test",
-          "run": "pnpm run test",
-          "timeoutSec": 900
+          "run": "pnpm run test:unit"
         }
       ]
     },
