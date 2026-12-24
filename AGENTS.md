@@ -51,7 +51,7 @@
 
 - `src/index.html` loads `src/main.tsx`, which renders `src/App.tsx` and its one screen, `src/KensakuScreen.tsx`. The screen lists SearchQuery objects, filters them and creates new ones with `createSearchQuery`; it does not use the other actions.
 - The screen reads and writes only through the generated SDK (`@kensaku/osdk` → `osdk/sdk`) with `@osdk/react` hooks. No `fetch`, no second data model, no copied types.
-- `src/osdk/generatedEngine.ts` is the on-device adapter: it answers the Foundry v2 REST subset the client calls, in-process, from `osdk/ontology-metadata.json`, and `main.tsx` stores its data in `localStorage` (`network.awai.kensaku.react.v1`). Unknown routes return 404; there is no network backend.
+- `src/osdk/generatedEngine.ts` is the on-device adapter: it answers the Foundry v2 REST subset the client calls, in-process, from `osdk/ontology-metadata.json`, and on the device each action is on disk in one native journal file (`src-tauri/awai-journal`, opened by `src/awai-osdk/store.ts`) before it counts as saved. A plain browser keeps a snapshot in `localStorage` (`network.awai.kensaku.react.v1`). Unknown routes return 404; there is no network backend.
 - Actions go VALIDATE_ONLY → VALIDATE_AND_EXECUTE through `useAction` in `src/awai-osdk/osdk.tsx`. The engine does not check parameters yet: it answers VALID for every known action.
 - `operations/` exposes the same engine and the built screen to the Itonami MCP app. Run `pnpm build` first: the screen is read from `dist/`.
 - Stories are `src/*.stories.tsx`, for the shared awai-os Storybook.
