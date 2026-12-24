@@ -57,6 +57,24 @@ const evaluate = (objects: Record<string, Record<string, Json>>, node?: Json): {
   }
   return { type: "", rows: [] };
 };
+const SNAPSHOT_SCHEMA = "awai.ontology.snapshot.v1";
+export const STORED_DATA_UNREADABLE = "保存内容を読めないため、保存していません。元のデータはそのまま残っています。";
+const isRecord = (value: unknown): value is Json => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** The stored objects by type and primary key. Throws when the text is anything else, so it is never taken for empty data. */
+function parseSnapshot(raw: string): Record<string, Record<string, Json>> {
+  const parsed: unknown = JSON.parse(raw);
+  if (!isRecord(parsed) || parsed.schema !== SNAPSHOT_SCHEMA || !isRecord(parsed.objects)) throw new Error("not a snapshot");
+  return Object.fromEntries(Object.entries(parsed.objects).map(([type, stored]) => {
+    if (!isRecord(stored) && !Array.isArray(stored)) throw new Error("not a snapshot");
+    const primaryKey = meta.objectTypes[type]?.objectType.primaryKey ?? "__primaryKey";
+    // The MCP host hands the objects over as lists.
+    const rows = Array.isArray(stored) ? stored.map((row: unknown) => [isRecord(row) ? row[primaryKey] : undefined, row] as const) : Object.entries(stored);
+    if (rows.some(([key, row]) => typeof key !== "string" || !isRecord(row))) throw new Error("not a snapshot");
+    return [type, Object.fromEntries(rows) as Record<string, Json>];
+  }));
+}
+
 const actionName = (name: string) => {
   const camel = (value: string) => value.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
   return Object.keys(meta.actionTypes).find((key) => key === name || camel(key) === name) ?? name;
@@ -95,18 +113,19 @@ export class LocalOsdkEngine {
     this.storage = options.storage;
     this.storageKey = options.storageKey;
     this.now = options.now ?? (() => new Date().toISOString());
+    let unreadable: { code: string } | null = null;
     const raw = this.storage?.getItem(this.storageKey);
     if (raw) {
       try {
-        const parsed = JSON.parse(raw) as { objects?: Record<string, Record<string, Json>> };
-        if (parsed.objects) Object.assign(this.objects, parsed.objects);
+        Object.assign(this.objects, parseSnapshot(raw));
       } catch {
-        // Keep unreadable stored state untouched; the UI reports the load failure.
-        this.loadError = "stored-state-unreadable";
+        unreadable = { code: "ONTOLOGY_JOURNAL_UNREADABLE" };
       }
     }
+    this.journalUnreadable = unreadable;
   }
-  readonly loadError?: string;
+  /** Stored data that could not be read (as in Yotei and Memo). It stays as it is; nothing is written over it. */
+  readonly journalUnreadable: { code: string } | null;
   isEmpty(): boolean { return Object.values(this.objects).every((store) => Object.keys(store).length === 0); }
   onChange(): () => void { return () => undefined; }
   list(type: string): Json[] { return Object.values(this.objects[type] ?? {}); }
@@ -116,8 +135,8 @@ export class LocalOsdkEngine {
     return { status: response.status, ok: response.ok && this.auditLog.at(-1)?.result === "VALID" };
   }
   private persist(): void {
-    if (this.loadError) throw new Error(this.loadError); // Writing now would replace the data we could not read.
-    this.storage?.setItem(this.storageKey, JSON.stringify({ schema: "awai.ontology.snapshot.v1", objects: this.objects }));
+    if (this.journalUnreadable) throw new Error(this.journalUnreadable.code); // Writing now would replace the data we could not read.
+    this.storage?.setItem(this.storageKey, JSON.stringify({ schema: SNAPSHOT_SCHEMA, objects: this.objects }));
   }
   private wire(type: string, row: Json, includeRid: boolean): Json {
     const pk = meta.objectTypes[type]?.objectType.primaryKey ?? "id";
@@ -129,6 +148,11 @@ export class LocalOsdkEngine {
     const apiName = actionName(name);
     const definition = meta.actionTypes[apiName];
     if (!definition) return notFound("ActionTypeNotFound");
+    if (this.journalUnreadable) {
+      this.auditLog.push({ path: `actions/${apiName}/apply`, method: "POST", mode: String((body.options as Json | undefined)?.mode ?? "VALIDATE_AND_EXECUTE"), actionApiName: apiName, result: "INVALID" });
+      // The client turns an INVALID answer to an execution into an error that carries this message.
+      return json({ validation: { result: "INVALID", submissionCriteria: [{ result: "INVALID", configuredFailureMessage: STORED_DATA_UNREADABLE }], parameters: {} } });
+    }
     const parameters = (body.parameters ?? {}) as Json;
     const mode = String((body.options as Json | undefined)?.mode ?? "VALIDATE_AND_EXECUTE");
     const invalid = invalidParameters(definition.parameters, parameters);
