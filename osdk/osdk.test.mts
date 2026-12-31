@@ -96,4 +96,86 @@ describe("network-awai/app-kensaku Palantir OSDK & Kotoba OaC", () => {
     const dup = runtime.executeAction(firstAction, "VALIDATE_AND_EXECUTE", payload);
     assert.equal(dup.ok, false);
   });
+
+  it("preserves local-only provenance timestamps and ranking signals across SearchQuery, Document, and RankingSignal", () => {
+    const runtime = createDomainOsdkRuntime();
+
+    // Reject egressPermitted=true fail-closed on Document and RankingSignal as well
+    assert.equal(
+      runtime.executeAction("index-document", "VALIDATE_ONLY", {
+        documentId: "doc-egress",
+        title: "Forbidden",
+        sourceUri: "local://doc-egress",
+        contentHash: "sha256:00",
+        egressPermitted: true,
+      }).ok,
+      false,
+    );
+    assert.equal(
+      runtime.executeAction("update-ranking-signal", "VALIDATE_ONLY", {
+        signalId: "sig-egress",
+        signalType: "title_match",
+        weight: 0.9,
+        isActive: true,
+        egressPermitted: true,
+      }).ok,
+      false,
+    );
+
+    const runValidated = (action: ActionApiName, base: Record<string, unknown>) => {
+      const payload = { ...base, validationDigest: computeValidationDigest(base) };
+      const dry = runtime.executeAction(action, "VALIDATE_ONLY", { ...payload, executionMode: "VALIDATE_ONLY" });
+      assert.equal(dry.ok, true, `${action} VALIDATE_ONLY failed: ${dry.reason ?? ""}`);
+      const exec = runtime.executeAction(action, "VALIDATE_AND_EXECUTE", {
+        ...payload,
+        executionMode: "VALIDATE_AND_EXECUTE",
+      });
+      assert.equal(exec.ok, true, `${action} VALIDATE_AND_EXECUTE failed: ${exec.reason ?? ""}`);
+      return exec.record!;
+    };
+
+    const queryRecord = runValidated("create-search-query", {
+      queryId: "q-prov-1",
+      queryText: "年末のメモ",
+      filterExpression: "notes",
+      resultCount: 1,
+      egressPermitted: false,
+      governanceStatus: "admitted",
+      createdAt: "2026-12-20T09:00:00.000Z",
+    });
+    const docRecord = runValidated("index-document", {
+      documentId: "doc-prov-1",
+      title: "買い物メモ",
+      sourceUri: "local://notes/doc-prov-1",
+      contentHash: "sha256:abc123",
+      indexedAt: "2026-12-24T09:00:00.000Z",
+      queryId: "q-prov-1",
+      signalId: "sig-prov-1",
+      egressPermitted: false,
+      governanceStatus: "admitted",
+      createdAt: "2026-12-24T09:00:00.000Z",
+    });
+    const signalRecord = runValidated("update-ranking-signal", {
+      signalId: "sig-prov-1",
+      signalType: "title_match",
+      weight: 0.9,
+      isActive: true,
+      targetDocumentId: "doc-prov-1",
+      egressPermitted: false,
+      governanceStatus: "admitted",
+      createdAt: "2026-12-24T09:00:00.000Z",
+    });
+
+    assert.equal(queryRecord.egressPermitted, false);
+    assert.equal(queryRecord.createdAt, "2026-12-20T09:00:00.000Z");
+    assert.equal(docRecord.egressPermitted, false);
+    assert.equal(docRecord.indexedAt, "2026-12-24T09:00:00.000Z");
+    assert.equal(docRecord.queryId, "q-prov-1");
+    assert.equal(docRecord.signalId, "sig-prov-1");
+    assert.equal(signalRecord.egressPermitted, false);
+    assert.equal(signalRecord.signalType, "title_match");
+    assert.equal(signalRecord.weight, 0.9);
+    assert.equal(signalRecord.isActive, true);
+    assert.equal(signalRecord.targetDocumentId, "doc-prov-1");
+  });
 });

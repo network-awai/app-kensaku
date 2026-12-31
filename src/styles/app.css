@@ -26,4 +26,13 @@ html, body { margin: 0; background: var(--awai-background, #fff); }
 .app-scrim { position: fixed; inset: 0; z-index: 10; background: rgb(0 0 0 / .4); display: grid; place-items: center; padding: 16px; }
 .app-dialog { max-inline-size: 28rem; inline-size: 100%; background: var(--awai-background); border: 1px solid var(--awai-border); }
 main { padding-block-end: 96px; }
+.app-transmission-status { margin: 0; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--awai-border); background: var(--awai-surface); color: var(--awai-text); font-size: .875rem; }
+.kensakuscreen-shell .app-list ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.kensakuscreen-shell .app-list button { inline-size: 100%; text-align: start; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--awai-border); background: var(--awai-background); color: var(--awai-text); cursor: pointer; }
+.app-result-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; inline-size: 100%; }
+.app-result-meta { display: flex; flex-direction: column; gap: 2px; font-size: .875rem; color: var(--awai-muted); }
 .kensakuscreen-shell .app-list button[aria-current="page"] { background: var(--awai-container); color: var(--awai-onContainer); }
+.kensakuscreen-shell .app-list button[aria-current="page"] .app-result-meta { color: inherit; }
+.app-detail-meta { display: flex; flex-direction: column; gap: 4px; font-size: .875rem; }
+.app-detail-docs { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.app-detail-docs li { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--awai-border); background: var(--awai-background); font-size: .875rem; }
